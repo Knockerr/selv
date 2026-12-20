@@ -41,7 +41,7 @@
   <div class="relative w-full">
     <input
       id={`input-${label}`}
-      class={`h-[40px] rounded-card-sm box-border border-border-input bg-background-dark placeholder:text-foreground-alt/50 hover:border-dark-40 focus:ring-foreground focus:ring-offset-background focus:outline-hidden inline-flex w-full items-center border px-4 text-base focus:ring-2 focus:ring-offset-2 sm:text-sm text-white font-medium ${className}`}
+      class={`h-[40px] rounded-card-sm box-border border-border-input bg-background-dark placeholder:text-foreground-alt/50 hover:border-dark-40 focus:ring-foreground focus:ring-offset-background focus:outline-hidden inline-flex w-full items-center border px-4 text-base focus:ring-2 focus:ring-offset-2 sm:text-sm text-white font-medium pr-10 ${className}`}
       style:border-color={color || "var(--muted)"}
       {placeholder}
       {style}
@@ -50,7 +50,7 @@
       {onblur}
     />
     <Icon
-      className="absolute right-3 top-3"
+      className="absolute right-3 top-2"
       color="hsla(0, 0%, 96%, 0.3)"
       size="1.45rem"
       path={iconPath}
