@@ -145,6 +145,7 @@ async def getCreationStep(uuid: UUID):
 @router.get("/servers/{uuid}/propertiesInfos")
 async def getPropertiesInfos(uuid: UUID):
     curServer: mcUtilities.Server = cache.getCurrentServerAndSm(uuid)["server"]
+    curServer.updatePropertiesInfos()
     path = curServer.propertiesPath
     exist = path and pathlib.Path(path).exists()
     return {"path": path, "exist": exist}
