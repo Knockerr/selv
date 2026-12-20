@@ -94,9 +94,12 @@
         inputType="none"
         itemDisabled={!isServerRegistered}
       >
-        <span>IP actuelle : {serverDomain}.nomLogiciel.com</span
-        ></PanelSettingsItem
-      >
+        {#if serverDomain}
+          <span>IP actuelle : {serverDomain}.selvmc.com</span>
+        {:else}
+          <span>IP actuelle : Aucune ip</span>
+        {/if}
+      </PanelSettingsItem>
       <PanelSettingsItem
         title="Ip de serveur"
         description="Choisissez l'ip utilisée par les joueurs pour se connecter à votre serveur. Si le serveur n'est pas lancé pendant 60 jours (ou durant les 7 jours suivant sa création), l'ip sera réinitialisée."
@@ -108,8 +111,10 @@
           <Button
             style="font-size: 0.8rem;"
             height="27px"
-            onclick={handleDomainChange}>Disponibilité</Button
+            onclick={handleDomainChange}
           >
+            Disponibilité
+          </Button>
         </div>
       </PanelSettingsItem>
     </PanelSettingsBlock>

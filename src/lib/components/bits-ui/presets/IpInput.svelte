@@ -7,8 +7,8 @@
 <RestrictedInput
   bind:value
   label={label ?? ""}
-  placeholder="monServeur"
-  ending=".nomLogiciel.com"
+  placeholder="monserveur"
+  ending=".selvmc.com"
   {width}
   {className}
   {onchange}

@@ -35,8 +35,10 @@
     <Label.Root
       for={`input-${label}`}
       class="text-sm font-medium"
-      {...labelProps}>{label}</Label.Root
+      {...labelProps}
     >
+      {label}
+    </Label.Root>
   {/if}
   <div class="relative w-full">
     <input
@@ -48,6 +50,7 @@
       type={password ? "password" : "text"}
       bind:value
       {onblur}
+      autocomplete="off"
     />
     <Icon
       className="absolute right-3 top-2"
