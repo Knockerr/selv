@@ -10,6 +10,7 @@
   import { folderSystem } from "$lib/stores/folderSystem.svelte";
   import { getMinecraftVersions } from "$lib/manifestsManager.svelte";
   import { supabase } from "$lib/supabaseClient.svelte";
+  import { uiStore } from "../uiComponentsStore.svelte";
 
   const { refreshFoldersFunction } = $props();
 
@@ -97,17 +98,22 @@
   }
 </script>
 
+<Button
+  iconPath={pathDb.download}
+  iconSize="18"
+  emphasize={false}
+  onclick={() => {
+    uiStore.openDialog("importServerDialog");
+  }}
+>
+  Importer un serveur
+</Button>
+
 <Dialog
   title="Import de serveur"
   description="Entrez les specifications et les paramètres de votre serveur."
   name="importServerDialog"
 >
-  {#snippet triggerButton()}
-    <Button iconPath={pathDb.download} iconSize="18" emphasize={false}
-      >Importer un serveur</Button
-    >
-  {/snippet}
-
   <Input
     placeholder="Serveur du [userName] //TODO"
     label="Nom du serveur"
@@ -145,12 +151,14 @@
     iconPath={pathDb.folder}
     onclick={async () => {
       await selectFolderDir();
-    }}>Dossier du serveur</Button
+    }}
   >
+    Dossier du serveur
+  </Button>
 
   {#snippet closeButton()}
-    <Button iconPath={pathDb.plus} onclick={onServerImportClick}
-      >Importer</Button
-    >
+    <Button iconPath={pathDb.plus} onclick={onServerImportClick}>
+      Importer
+    </Button>
   {/snippet}
 </Dialog>

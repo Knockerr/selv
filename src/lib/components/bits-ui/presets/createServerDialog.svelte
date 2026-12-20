@@ -59,6 +59,8 @@
       return;
     }
     errorMsg = "";
+
+    console.warn("CLOSING CREATE SERV DIAL");
     uiStore.closeDialog("createServerDialog");
 
     uiStore.load("Téléchargement des fichiers");
@@ -93,17 +95,22 @@
   }
 </script>
 
+<Button
+  iconPath={pathDb.plus}
+  iconSize="18"
+  emphasize={true}
+  onclick={() => {
+    uiStore.openDialog("createServerDialog");
+  }}
+>
+  Créer un serveur
+</Button>
+
 <Dialog
   title="Création de serveur"
   description="Entrez les specifications et les paramètres de votre serveur."
   name="createServerDialog"
 >
-  {#snippet triggerButton()}
-    <Button iconPath={pathDb.plus} iconSize="18" emphasize={true}
-      >Créer un serveur</Button
-    >
-  {/snippet}
-
   <Input
     placeholder="Mon serveur"
     label="Nom du serveur"
