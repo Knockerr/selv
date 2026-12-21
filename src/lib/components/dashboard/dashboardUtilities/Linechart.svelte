@@ -26,6 +26,8 @@
     cpuRaw: "#5fb0cb",
   };
 
+  const formatSecsToMins = (seconds) => formatSeconds((360 - seconds) * 5);
+
   // TODO : Implement pan zoom as in LayerChart doc
 </script>
 
@@ -69,7 +71,12 @@
         x={-50}
         stroke={color.ramRaw}
       />
-      <Axis placement="bottom" format="none" tickMarks={false} rule />
+      <Axis
+        placement="bottom"
+        tickMarks={false}
+        rule
+        format={formatSecsToMins}
+      />
       <Spline class="stroke-2" stroke={color.cpu} />
       <Spline
         y={(d) => context.y1Scale?.(d.ram)}
@@ -90,7 +97,7 @@
       class="text-2 bg-background/90 text-primary mt-[2px] p-2 border border-primary rounded-sm whitespace-nowrap"
     >
       {#snippet children({ data })}
-        <Tooltip.Header value={formatSeconds((360-data.time)*5)} />
+        <Tooltip.Header value={formatSeconds((360 - data.time) * 5)} />
         <Tooltip.List>
           <Tooltip.Item label="CPU" value={data.cpu} color={color.cpuRaw} />
           <Tooltip.Item label="RAM" value={data.ram} color={color.ramRaw} />
