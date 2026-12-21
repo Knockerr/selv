@@ -1,5 +1,6 @@
 <script>
   import { goto } from "$app/navigation";
+  import BackButton from "$lib/components/BackButton.svelte";
   import Button from "$lib/components/bits-ui/baseComponents/Button.svelte";
   import ClickableText from "$lib/components/bits-ui/baseComponents/ClickableText.svelte";
   import Confirm from "$lib/components/bits-ui/baseComponents/Confirm.svelte";
@@ -287,13 +288,13 @@
 
 <div class="container">
   <div class="backTextContainer">
-    <ClickableText
+    <BackButton
       onclick={() => {
         goto("/core/serverList");
       }}
     >
-      ⬅ Retour
-    </ClickableText>
+      Retour
+    </BackButton>
   </div>
   <h1 class="title">{serverName}</h1>
 
@@ -338,7 +339,11 @@
         />
         <DataDisplayer stat="Joueurs connectés" bind:value={onlinePlayers} />
         <DataDisplayer stat="Charge CPU" unit="%" bind:value={cpuUsage} />
-        <DataDisplayer stat="Ram utilisée" unit={`/ ${maxRam}`} bind:value={ramUsage} />
+        <DataDisplayer
+          stat="Ram utilisée"
+          unit={`/ ${maxRam}o`}
+          bind:value={ramUsage}
+        />
       </ul>
     </div>
   </div>
