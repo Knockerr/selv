@@ -32,6 +32,14 @@
       icon: pathDb.logout,
       label: "Déconnexion",
       type: "item",
+      onclick: async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+          console.error("Error on user signout: ", error);
+        }
+        console.log("User signed out succesfully");
+        goto("/authentication");
+      },
     },
   ];
 
