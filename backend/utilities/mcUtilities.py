@@ -475,8 +475,7 @@ class Server:
             self.batPath = None
             self.propertiesPath = None
 
-        self.localIp = self.getPropertiesAsDict()["server-ip"] or "127.0.0.1"
-        self.localAddress = f"{self.localIp}:{self.localPort}"
+        self.updateLocalAddressInfos()
 
     def init(self) -> None:
         conn = db.getConnexion()
@@ -543,14 +542,22 @@ class Server:
         self.domain: str or None = server["domain"]
         self.localPort: str or None = server["local_port"]
 
+    def updateLocalAddressInfos(self):
+        if "server-ip" in self.getPropertiesAsDict().keys() and self.getPropertiesAsDict()["server-ip"]:
+            self.localIp = self.getPropertiesAsDict()["server-ip"]
+        else:
+            self.localIp = "127.0.0.1"
+        self.localAddress = f"{self.localIp}:{self.localPort}"
+
+
     def getPropertiesAsDict(self) -> {str: str}:
         self.updatePropertiesInfos()
-        propertiesPath = pathlib.Path(self.getPropertiesPath())
-        if not propertiesPath.exists():
+        propertiesPath = self.getPropertiesPath()
+        if not propertiesPath or not pathlib.Path(propertiesPath).exists():
             # TODO : Handle case where the server isn't fully created in the frontend
             return {}
         properties = {}
-        with open(self.getPropertiesPath(), 'r', encoding='utf-8') as file:
+        with open(propertiesPath, 'r', encoding='utf-8') as file:
             for line in file:
                 line = line.strip()
                 if not line:

@@ -35,43 +35,59 @@ jarsDir = appDir.user_data_path / 'jars'
 javaDir = appDir.user_data_path / 'JREs'
 datasDir = appDir.user_data_path / 'datas'
 
+platformName = platform.system()
+if platformName == "Windows":
+    filename = "java.exe"
+elif platformName == "Linux":
+    filename = "java"
+else:
+    raise OSError("Unsupported OS")
+
 
 def checkForJavaInstall(javaVersion):
     """
     Checks if java version has already been downloaded, else downloads it
 
-    Returns : java.exe path
+    Returns : java file (java.exe or java) path
     """
+    if platformName == "Windows":
+        archivePath = javaDir / f'java{javaVersion}-archive.zip'
+    elif platformName == "Linux":
+        archivePath = javaDir / f'java{javaVersion}-archive.tar.gz'
+    else:
+        raise OSError("Unsupported OS")
+
     # Check if file has already been downloaded:
-    javaFile = (javaDir / f"java{javaVersion}" / 'bin/java.exe')
+    javaFile = (javaDir / f"java{javaVersion}" / 'bin' / filename)
 
     # Si le dossier n'existe pas, le télécharger
     if not javaFile.exists():
         logger.info("Le fichier java n'a pas encore été téléchargé, lancement du processus")
         # Récuperer le fichier
-        javaArchive = requests.get(f'https://api.adoptium.net/v3/binary/latest/{javaVersion}/ga/windows/x64/jre/hotspot'
-                                   f'/normal/eclipse')
+        javaArchive = requests.get(f'https://api.adoptium.net/v3/binary/latest/{javaVersion}/ga/{platformName.lower()}/'
+                                   f'x64/jre/hotspot/normal/eclipse')
         if javaArchive.status_code != 200:
             logger.error(f"Erreur lors de la récuperation de l'archive java {javaVersion} : {javaArchive.status_code}")
 
-        # Réécrire le fichier
+        # Réécrire le fichier (archive)
         javaDir.mkdir(parents=True, exist_ok=True)
-        with open(javaDir / f'java{javaVersion}-archive.zip', "wb") as file:
+        with open(archivePath, "wb") as file:
             file.write(javaArchive.content)
         logger.debug("Archive java téléchargée, début de l'extraction..")
 
         # Extraction des fichiers
-        shutil.unpack_archive((javaDir / f'java{javaVersion}-archive.zip'),
+        shutil.unpack_archive(archivePath,
                               (javaDir / f'java{javaVersion}'))
         # Supprimer l'archive
-        os.remove((javaDir / f'java{javaVersion}-archive.zip'))
+        os.remove(archivePath)
         logger.debug("Extraction du fichier java réalisée avec succès.")
 
-        # Suppression du dossier intérmediaire
+        # Remonter les dossiers d'un niveau (on a java{javaVersion}/sousDossierJava/[contenu] pour le moment)
         javaVersionFile = javaDir / f'java{javaVersion}'
         dossierIntermediaire = javaVersionFile / (next(javaVersionFile.iterdir()))
         for item in dossierIntermediaire.iterdir():
             shutil.move(str(item), str(javaVersionFile))
+        # Suppression du dossier intérmediaire
         dossierIntermediaire.rmdir()
     else:
         logger.info("Le fichier java à déja été téléchargé, saut de l'étape de téléchargement.")
@@ -94,7 +110,7 @@ def getJavaPath(mcVersion: str):
         javaVersion = 21
     else:
         logger.error(f"Version du jeu {mcVersion} non reconnue..")
-    return javaDir / f"java{javaVersion}" / 'bin/java.exe'
+    return javaDir / f"java{javaVersion}" / 'bin' / filename
 
 
 def createStartBatFile(serverName, version, maxRam, serverFileName):
