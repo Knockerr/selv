@@ -154,16 +154,23 @@ async def getPropertiesInfos(uuid: UUID):
 @router.get("/servers/{uuid}/ip")
 async def getServerIp(uuid: UUID):
     curServer: mcUtilities.Server = cache.getCurrentServerAndSm(uuid)["server"]
-    ip = curServer.getPropertiesAsDict()["server-ip"]
-    port = curServer.getPropertiesAsDict()["server-port"]
-    formatted: str = f"{ip}:{port} //PF"
-    return {"ip": formatted}
+    domain = curServer.domain
+    if domain:
+        return {"ip": f"{domain}.selvmc.com"}
+    return {"ip": f"localhost"}
 
 
 @router.get("/servers/{uuid}/name")
 async def getServerName(uuid: UUID):
     curServer: mcUtilities.Server = cache.getCurrentServerAndSm(uuid)["server"]
     return {"name": curServer.name}
+
+
+@router.get("/servers/{uuid}/sessionUptime")
+async def getSessionUptime(uuid: UUID):
+    curServer: mcUtilities.Server = cache.getCurrentServerAndSm(uuid)["server"]
+    sessionUptime = curServer.getSessionUptime()
+    return {"sessionUptime": sessionUptime}
 
 
 @router.get("/servers/{uuid}/properties")

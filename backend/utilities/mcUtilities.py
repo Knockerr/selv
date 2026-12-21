@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from datetime import datetime, timezone
 import shutil
 import utilities.eventBuses as eventBuses
+from mcstatus import JavaServer
 
 
 # ----------------------------------------
@@ -65,6 +66,8 @@ class ServerManager:
     """
 
     def __init__(self, server: "Server" = None):
+        # Multi-usage instance cache
+        self.cache: dict = {}
         self.server = server
         self.process: Process | None = None
         if self.server is None or type(self.server) is not Server:
@@ -219,8 +222,8 @@ class ServerManager:
     async def acceptEula(self):
         eulaPath = pathlib.Path(self.server.path) / "eula.txt"
         if not eulaPath.exists():
-            eulaComment = ("# By changing the setting below to TRUE you are indicating your agreement to our EULA "
-                           "(https://aka.ms/MinecraftEULA).")
+            eulaComment = ("By changing the setting below to TRUE you are indicating your agreement to Minecraft's EULA"
+                           " (https://aka.ms/MinecraftEULA).")
             eulaPath.write_text(f"{eulaComment}\neula=false")
         with open(eulaPath, "r") as file:
             lines = file.readlines()
@@ -289,7 +292,10 @@ class ServerManager:
         with open(propertiesPath, "w") as file:
             file.writelines(lines)
 
-    def getPerfs(self):
+    def getPerfs(self, count):
+        """
+        count is only used to not poll every second if some stats have longer cooldown
+        """
         if not self.psutilsProcess:
             raise ConnectionError("Can't get perfs of offline server")
 
@@ -301,9 +307,22 @@ class ServerManager:
         mem_gb = mem_info.rss / (1024 * 1024 * 1024)
         memForm = f"{mem_gb:.2f}"
 
+        if "players" not in self.cache:
+            self.cache["players"] = 0
+
+        if count % 5 == 0:
+            try:
+                server = JavaServer.lookup(self.server.localAddress)
+                status = server.status()
+                self.cache["players"] = status.players.online
+            except Exception:
+                # Server is unable to answer before it is fully online
+                pass
+
         return {
             "cpu": cpuForm,
             "ram": memForm,
+            "players": self.cache["players"]
         }
 
     def updateLocalPortInFiles(self, port: int = None):
@@ -423,6 +442,8 @@ class Server:
         self.startTime = None
         self.localPort: int = localPort
         self.owner = owner
+        self.localIp = ""
+        self.localAddress: str = ""
 
         self.batPath: str
         self.propertiesPath: str
@@ -438,8 +459,13 @@ class Server:
                 logger.error("UUID de serveur non fournie ou non reconnune. Echec de la tentative de récuperation "
                              "automatique de données. Merci de fournir un UUID correcte.")
                 return
-            self.loadDatas()
-            logger.info("Récuperation des données du serveur réussie.")
+
+            try:
+                self.loadDatas()
+            except Exception as e:
+                raise Exception(f"Echec lors de la récuperation des données du serveur : {e}")
+            else:
+                logger.info("Récuperation des données du serveur réussie.")
 
         if self.path is not None:
             self.batPath = findSpecifiedFileByExtension('.bat', self.path)
@@ -448,6 +474,9 @@ class Server:
             logger.warning(f"No bat or properties path seems to exist for server {self.name}")
             self.batPath = None
             self.propertiesPath = None
+
+        self.localIp = self.getPropertiesAsDict()["server-ip"] or "127.0.0.1"
+        self.localAddress = f"{self.localIp}:{self.localPort}"
 
     def init(self) -> None:
         conn = db.getConnexion()
@@ -486,6 +515,9 @@ class Server:
         self.uptime += diff
         logger.debug(f"Updating server uptime. Diff: {diff}. Total: {self.uptime}")
         self.save()
+
+    def getSessionUptime(self) -> int:
+        return round((datetime.now(timezone.utc) - self.startTime).total_seconds())
 
     def loadDatas(self) -> None:
         # ETAT : Ok

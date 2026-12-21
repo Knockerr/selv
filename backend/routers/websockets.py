@@ -78,11 +78,14 @@ async def metricsHook(webSocket: WebSocket, uuid: UUID):
 
     logger.info(f"{uuid} successfully hooked to metrics")
 
+    count = 0
+
     while curServerManager.process:
         try:
-            perfs = curServerManager.getPerfs()
+            perfs = curServerManager.getPerfs(count)
             await webSocket.send_json(perfs)
             await asyncio.sleep(1)
+            count += 1
 
         except ClientDisconnected:
             logger.info(f"Metrics WebSocket disconnected for {uuid}")
@@ -98,6 +101,7 @@ async def metricsHook(webSocket: WebSocket, uuid: UUID):
     await webSocket.send_json({
         "cpu": 0,
         "ram": 0,
+        "players": 0
     })
     await webSocket.close(1000, f"Le serveur {uuid} est fermé")
 

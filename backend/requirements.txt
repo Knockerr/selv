@@ -8,3 +8,4 @@ starlette==1.6.0
 uvicorn[standard]==0.52.4
 Jinja2==3.1.6
 requests==2.34.2
+mcstatus==15.0.1

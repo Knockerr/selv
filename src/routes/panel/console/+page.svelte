@@ -21,12 +21,23 @@
   import { stats } from "$lib/stores/stats.svelte";
   import { onDestroy, onMount, untrack } from "svelte";
 
+  function formatSecs(totalSecs) {
+    let mins = Math.floor(totalSecs / 60);
+    let secs = totalSecs % 60;
+
+    return Array(mins, secs);
+  }
+
+  // TODO : Group all the fetches in one request
+
   let serverName = $state("Récuperation...");
   let serverIp = $state("");
-  let ramUsage = $state("");
-  let cpuUsage = $state("");
-  let uptime = $state("");
-  let onlinePlayers = $state("");
+  let ramUsage = $state(0);
+  let maxRam = $state(0);
+  let cpuUsage = $state(0);
+  let uptime = $state(0);
+  let uptimeFormatted = $derived(formatSecs(uptime));
+  let onlinePlayers = $state(0);
   let serverStatus = $state("");
   let emptyMessage = $state("");
 
@@ -112,6 +123,26 @@
     serverStatus = await getStatus();
   }
 
+  async function getUptime() {
+    const uptimeReq = fetch(
+      "http://localhost:40401/api/servers/" + uuid + "/sessionUptime",
+      {
+        method: "GET",
+      },
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        uptime = data.sessionUptime;
+      })
+      .catch((err) => console.error(err));
+  }
+
+  async function getRam() {
+    const data = await getServer(uuid, "datas");
+    const serverDatas = data.datas;
+    maxRam = serverDatas.max_ram;
+  }
+
   $effect(() => {
     if (serverStatus == "on") {
       emptyMessage = "Démarrage en cours...";
@@ -185,8 +216,10 @@
 
     metricsWs.onmessage = (event) => {
       const datas = JSON.parse(event.data);
-      ramUsage = `${datas.ram}/MAX`;
-      cpuUsage = `${datas.cpu}%`;
+      console.warn(datas);
+      ramUsage = datas.ram;
+      cpuUsage = datas.cpu;
+      onlinePlayers = datas.players;
     };
 
     metricsWs.onerror = (err) => {
@@ -214,18 +247,30 @@
       .catch((err) => console.error(err));
   }
 
+  let uptimeInterval;
+
   onMount(async () => {
     sidebarStore.setCurrentTab("panel", "Console");
     stats.setLastVisitedServer(uuid);
     stats.addRecentServer(uuid);
 
     getServerName();
+    getRam();
 
-    // TODO : Fetch IP
+    getServerIp();
+    uptimeInterval = setInterval(() => {
+      if (!(serverStatus == "on")) {
+        uptime = 0;
+        return;
+      }
+      uptime += 1;
+    }, 1000);
+
     serverStatus = await getStatus();
 
     if (serverStatus === "on") {
       recoverConsoleLogs();
+      getUptime();
       hookConsole();
       hookMetrics();
     }
@@ -236,12 +281,19 @@
       consoleWs.close();
       metricsWs.close();
     }
+    clearInterval(uptimeInterval);
   });
 </script>
 
 <div class="container">
   <div class="backTextContainer">
-    <ClickableText onclick={() => {goto("/core/serverList")}}>⬅ Retour</ClickableText>
+    <ClickableText
+      onclick={() => {
+        goto("/core/serverList");
+      }}
+    >
+      ⬅ Retour
+    </ClickableText>
   </div>
   <h1 class="title">{serverName}</h1>
 
@@ -261,24 +313,32 @@
           }}
           style="width: 85px; height:45px; background-color:rgba(80, 80, 255, 0.9); letter-spacing:1px;"
           disabled={!(serverStatus === "off")}
-          iconPath="">START</Button
+          iconPath=""
         >
+          START
+        </Button>
         <Button
           onclick={() => {
             stopServer();
           }}
           style="width: 85px; height:45px; background-color:rgba(255, 25, 25, 0.8); letter-spacing:1px;"
           disabled={!(serverStatus === "on")}
-          iconPath="">STOP</Button
+          iconPath=""
         >
+          STOP
+        </Button>
       </div>
 
       <ul class="datasList">
         <DataDisplayer stat="IP du serveur" bind:value={serverIp} />
-        <DataDisplayer stat="Disponibilité" bind:value={uptime} />
+        <DataDisplayer
+          stat="Temps d'activité"
+          unit={Array("min", "sec")}
+          bind:value={uptimeFormatted}
+        />
         <DataDisplayer stat="Joueurs connectés" bind:value={onlinePlayers} />
-        <DataDisplayer stat="Charge CPU" bind:value={cpuUsage} />
-        <DataDisplayer stat="Ram utilisée" bind:value={ramUsage} />
+        <DataDisplayer stat="Charge CPU" unit="%" bind:value={cpuUsage} />
+        <DataDisplayer stat="Ram utilisée" unit={`/ ${maxRam}`} bind:value={ramUsage} />
       </ul>
     </div>
   </div>
