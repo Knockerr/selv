@@ -14,7 +14,7 @@
   import { onMount } from "svelte";
   import { fetch } from "@tauri-apps/plugin-http";
 
-  let currentVersion = $state("v0.1.0");
+  let currentVersion = $state("");
   let newVersion = $state("");
   let updateTag = $state("patch");
   let downloaded = $state(0);
@@ -26,12 +26,12 @@
   let update;
   async function checkUpdate() {
     update = await check();
+    currentVersion = await getVersion();
     if (!update) {
       newVersion = null;
       return;
     }
     console.log(`Found update ${update.version} from ${update.date}`);
-    currentVersion = await getVersion();
     newVersion = update.version;
     releaseDate = update.date;
     await updateMd();
