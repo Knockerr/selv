@@ -173,7 +173,7 @@ export const getExternalBackend = async (endpoint) => {
 export const formatSeconds = (seconds) => {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
-    const s = (seconds % 60).toPrecision(2);
+    const s = Math.floor(seconds % 60);
 
     if (h) {
         return `${h}h${m}m${s}s`;
