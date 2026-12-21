@@ -15,6 +15,7 @@ async function stopTunnel(uuid) {
     await postServerWithCredentials(uuid, "tunnel/stop");
 }
 
+// TODO : Centralize tunnel mangement (either all in int. backend or in frontend, not both)
 
 export const startServer = (uuid) => {
     postServer(uuid, "start");

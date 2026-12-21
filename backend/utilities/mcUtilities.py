@@ -173,9 +173,11 @@ class ServerManager:
         # This fn will still give priority to stopServer as stopServer sets server.isOnline to False before really
         #  sending the stop command
         if self.server.isOnline:
+            logger.info(f"Server {self.server.uuid} seems to have stopped unexpectedly")
             await self.handleServerAutoStop()
 
     async def handleServerAutoStop(self):
+        from utilities import tunneling
         from utilities.miscellaneous import Stats
         self.server.isOnline = False
         self.server.updateUptime()
@@ -185,6 +187,8 @@ class ServerManager:
             self.process = None
             await self.stateBus.broadcast("stopped")
         Stats.runningServers.remove(self.server.uuid)
+        if self.tunnelProcess:
+            tunneling.stopTunnel(self)
         logger.info("Server stopped correctly")
 
     async def restartServer(self):
