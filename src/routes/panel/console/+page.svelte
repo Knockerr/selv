@@ -446,8 +446,22 @@
   }
 
   @media (max-width: 1225px) {
+    .rightSideElemsContainer {
+      flex-direction: column;
+    }
+
     .executionPanel {
-      display: none !important;
+      flex-direction: column;
+      max-height: fit-content;
+    }
+
+    .buttonsRow{
+      gap: 15px;
+    }
+
+    .datasList{
+      display: none;
+      flex-direction: row;
     }
   }
 

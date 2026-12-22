@@ -191,6 +191,14 @@
     color: var(--foreground-alt);
   }
 
+    @media (max-width: 1225px) {
+    .component {
+      width: 90%;
+    }
+
+
+  }
+
   @media (max-height: 700px) {
     .component{
       height: 90%;
