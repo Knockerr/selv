@@ -99,8 +99,8 @@
       {#snippet children({ data })}
         <Tooltip.Header value={formatSeconds((360 - data.time) * 5)} />
         <Tooltip.List>
-          <Tooltip.Item label="CPU" value={data.cpu} color={color.cpuRaw} />
-          <Tooltip.Item label="RAM" value={data.ram} color={color.ramRaw} />
+          <Tooltip.Item label="CPU" value={`${data.cpu}%`} color={color.cpuRaw} />
+          <Tooltip.Item label="RAM" value={`${data.ram}Go`} color={color.ramRaw} />
         </Tooltip.List>
       {/snippet}
     </Tooltip.Root>

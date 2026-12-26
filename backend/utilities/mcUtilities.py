@@ -292,7 +292,7 @@ class ServerManager:
         with open(propertiesPath, "w") as file:
             file.writelines(lines)
 
-    def getPerfs(self, count):
+    def getPerfs(self, count=1):
         """
         count is only used to not poll every second if some stats have longer cooldown
         """

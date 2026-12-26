@@ -32,7 +32,7 @@ if getattr(sys, "frozen", False):
     installDir = backendDir.parent
 else:
     # If not built (dev)
-    bundleDir = backendDir = pathlib.Path(__file__).resolve().parent
+    bundleDir = backendDir = pathlib.Path(__file__).resolve().parent.parent
     INSTALL_DIR = backendDir.parent
 
 frpcBinPath = bundleDir / "binaries" / "frpc" / ("frpc.exe" if platform.system() == "Windows" else "frpc")
