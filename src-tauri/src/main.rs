@@ -1,6 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::net::{SocketAddr, TcpStream};
 use std::process::Command;
+use std::time::Duration;
+
+fn backend_running() -> bool {
+    let addr = SocketAddr::from(([127, 0, 0, 1], 40401));
+    TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_ok()
+}
 
 fn main() {
     let mut path = std::env::current_exe().unwrap();
@@ -11,10 +18,13 @@ fn main() {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
         const CREATE_NEW_PROCESS_GROUP: u32 = 0x00000200;
+        path.push("backend");
         path.push("selv-backend.exe");
-        let _ = Command::new(&path)
-            .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
-            .spawn();
+        if !backend_running() {
+            let _ = Command::new(&path)
+                .creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP)
+                .spawn();
+        }
     }
 
     #[cfg(target_os = "linux")]
@@ -39,7 +49,8 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         preload_system_wayland();
-        path.push("selv-backend");
+        path.pop();
+        path.push("lib/selv/backend/selv-backend");
         let r = Command::new(&path)
             .env_remove("LD_PRELOAD")
             .env_remove("LD_LIBRARY_PATH")
