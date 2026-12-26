@@ -1,6 +1,7 @@
 import asyncio
 import datetime
 import pathlib
+import platform
 import random
 import subprocess
 import uuid
@@ -10,6 +11,7 @@ from fastapi import HTTPException
 from jinja2 import Environment, FileSystemLoader
 from loguru import logger
 import platformdirs as plat
+import sys
 
 from utilities import mcUtilities, db
 from utilities.miscellaneous import getResourceRuntimePath
@@ -20,6 +22,20 @@ jinjaEnv = Environment(
 )
 
 appDir = plat.PlatformDirs(appname="Selv", appauthor=False)
+appDirPath = appDir.user_data_path
+
+if getattr(sys, "frozen", False):
+    # .../backend/_internal
+    bundleDir = pathlib.Path(sys._MEIPASS)
+    # .../backend
+    backendDir = pathlib.Path(sys.executable).parent
+    installDir = backendDir.parent
+else:
+    # If not built (dev)
+    bundleDir = backendDir = pathlib.Path(__file__).resolve().parent
+    INSTALL_DIR = backendDir.parent
+
+frpcBinPath = bundleDir / "binaries" / "frpc" / ("frpc.exe" if platform.system() == "Windows" else "frpc")
 
 remoteServerIp = "https://api.selvmc.com"
 
@@ -203,21 +219,21 @@ def startTunnel(serverManager: mcUtilities.ServerManager, accessToken):
 
     setupTunnelConnexion(serverManager, accessToken)
 
-    frpcFolderPath = pathlib.Path(serverManager.server.path) / ".selv" / "frpc"
+    serverFrpcFolderPath = pathlib.Path(serverManager.server.path) / ".selv" / "frpc"
 
-    frpcExePath = frpcFolderPath / "frpc.exe"
-    frpcLinPath = frpcFolderPath / "frpc"
-    frpcConfigPath = frpcFolderPath / "frpc.toml"
+    # All bin are in the program datas directly.
+    # %localappadata%\backend\_internal\binaries\frpc
+    frpcConfigPath = serverFrpcFolderPath / "frpc.toml"
 
     if getSystem() == "Windows":
         tunnelProces = subprocess.Popen(
-            [str(frpcExePath), "-c", str(frpcConfigPath)],
-            cwd=frpcFolderPath
+            [str(frpcBinPath), "-c", str(frpcConfigPath)],
+            cwd=serverFrpcFolderPath
         )
     else:
         tunnelProces = subprocess.Popen(
-            [str(frpcLinPath), "-c", str(frpcConfigPath)],
-            cwd=frpcFolderPath
+            [str(frpcBinPath), "-c", str(frpcConfigPath)],
+            cwd=serverFrpcFolderPath
         )
     serverManager.tunnelProcess = tunnelProces
     logger.info("Tunnel process started")

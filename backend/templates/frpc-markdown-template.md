@@ -8,7 +8,6 @@ Ce dossier est en effet généré par selv pour son bon fonctionnement et les fo
 ```
 selv/
 ├── frpc/
-│   ├── frpc.exe
 │   └── frpc.toml
 └── README.md
 ```
@@ -26,13 +25,11 @@ C'est ce principe même qui vous permet à vos joueurs de se connecter à votre 
 
 Ce système repose sur le projet open-source reconnu [Fast Reverse Proxy (ou frp)](https://github.com/fatedier/frp).
 
-Deux fichiers sont présents dans le dossier: frpc.exe et frpc.toml
-
-Frpc.exe est le programme établissant la connexion sécurisée entre ton serveur et selv, pour que vos joueurs puissent toujours le rejoindre.
+Un fichier est présent dans le dossier: frpc.toml
 
 Le fichier frpc.toml contient la configuration de la connexion au serveur distant.
-Ce dernier contient également un jeton d'authentification privé lié à ton compte. Ne partage" pas son contenu (capture d'écran, forum, etc...).
+Ce dernier contient également un jeton d'authentification privé lié à ton compte. Ne partage pas son contenu (capture d'écran, forum, etc...).
 
-Ces fichiers sont régénérés automatiquement à chaque démarrage du ton serveur.
+Ce fichier est régénéré automatiquement à chaque démarrage de ton serveur.
 
 ---

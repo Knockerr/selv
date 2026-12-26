@@ -163,16 +163,6 @@ def createFrpcFolder(server: mcUtilities.Server):
     with open(mdFilePath, "w", encoding="utf-8") as file:
         file.write(mdContent)
 
-    # Add frpc bin in folder
-    frpcBinPath = getFrpcBinaryPath()
-
-    if getSystem() == "Windows":
-        dest = frpcFolderPath / "frpc.exe"
-    else:
-        dest = frpcFolderPath / "frpc"
-
-    shutil.copy(frpcBinPath, dest)
-
 
 async def handleSpigotDownload(version: str):
     # Construire le lien de téléchargement
