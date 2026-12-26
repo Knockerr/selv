@@ -31,8 +31,8 @@
     border-radius: 10px;
     color: white;
     font-family: "Open Sans", sans-serif;
-    width: 90%;
-    height: 43px;
+    width: 92%;
+    height: 40px;
     font-size: 14px;
     padding: 8px 16px;
     display: flex;
