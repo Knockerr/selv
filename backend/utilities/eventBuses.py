@@ -28,6 +28,7 @@ class EventBus:
 
 serversStatesBuses: dict[UUID, EventBus] = {}
 errorBus = EventBus()
+creationBus = EventBus()
 
 
 def getServerBus(uuid):
@@ -37,3 +38,6 @@ def getServerBus(uuid):
     if uuid not in serversStatesBuses:
         serversStatesBuses[uuid] = EventBus()
     return serversStatesBuses[uuid]
+
+def getCreationBus():
+    return creationBus

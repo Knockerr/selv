@@ -1,5 +1,6 @@
 import datetime
 import json
+import math
 import os
 import pathlib
 import platform
@@ -8,13 +9,16 @@ import subprocess
 import sys
 from uuid import UUID
 from datetime import datetime, timezone
+from hurry.filesize import size
 
+import httpx
 import platformdirs as plat
 import requests
 from loguru import logger
 
 import utilities.mcUtilities as mcUtilities
-from utilities import db, tunneling
+from utilities import db, tunneling, eventBuses
+from utilities.eventBuses import EventBus
 from utilities.miscellaneous import getSystem, getResourceRuntimePath
 
 # TODO : Make download system better by having an entire custom manifest with download URL
@@ -35,6 +39,8 @@ jarsDir = appDir.user_data_path / 'jars'
 javaDir = appDir.user_data_path / 'JREs'
 datasDir = appDir.user_data_path / 'datas'
 
+creationBus: EventBus = eventBuses.getCreationBus()
+
 platformName = platform.system()
 if platformName == "Windows":
     filename = "java.exe"
@@ -44,9 +50,17 @@ else:
     raise OSError("Unsupported OS")
 
 
+<<<<<<< HEAD
+<<<<<<< Updated upstream
 def checkForJavaInstall(javaVersion):
+=======
+async def checkForJavaInstall(javaVersion, install=False):
+>>>>>>> Stashed changes
+=======
+async def checkForJavaInstall(javaVersion):
+>>>>>>> temp
     """
-    Checks if java version has already been downloaded, else downloads it
+    Checks if java version has already been downloaded, else if install downloads it
 
     Returns : java file (java.exe or java) path
     """
@@ -61,18 +75,17 @@ def checkForJavaInstall(javaVersion):
     javaFile = (javaDir / f"java{javaVersion}" / 'bin' / filename)
 
     # Si le dossier n'existe pas, le télécharger
-    if not javaFile.exists():
+    if not javaFile.exists() and install:
         logger.info("Le fichier java n'a pas encore été téléchargé, lancement du processus")
-        # Récuperer le fichier
-        javaArchive = requests.get(f'https://api.adoptium.net/v3/binary/latest/{javaVersion}/ga/{platformName.lower()}/'
-                                   f'x64/jre/hotspot/normal/eclipse')
-        if javaArchive.status_code != 200:
-            logger.error(f"Erreur lors de la récuperation de l'archive java {javaVersion} : {javaArchive.status_code}")
 
-        # Réécrire le fichier (archive)
         javaDir.mkdir(parents=True, exist_ok=True)
-        with open(archivePath, "wb") as file:
-            file.write(javaArchive.content)
+
+        await downloadAndSendProgress(
+            f'https://api.adoptium.net/v3/binary/latest/{javaVersion}/ga/{platformName.lower()}/'
+            f'x64/jre/hotspot/normal/eclipse',
+            archivePath,
+            "javaDownload")
+
         logger.debug("Archive java téléchargée, début de l'extraction..")
 
         # Extraction des fichiers
@@ -89,32 +102,76 @@ def checkForJavaInstall(javaVersion):
             shutil.move(str(item), str(javaVersionFile))
         # Suppression du dossier intérmediaire
         dossierIntermediaire.rmdir()
+<<<<<<< Updated upstream
     else:
+        await creationBus.broadcast({
+            "step": "javaDownload",
+            "status": "existing"
+        })
         logger.info("Le fichier java à déja été téléchargé, saut de l'étape de téléchargement.")
 
 
+<<<<<<< HEAD
 def getJavaPath(mcVersion: str):
+=======
+    elif javaFile.exists() and install:
+        await creationBus.broadcast({
+            "step": "javaDownload",
+            "status": "existing"
+        })
+        logger.info("Le fichier java à déja été téléchargé, saut de l'étape de téléchargement.")
+
+
+async def getJavaPath(mcVersion: str, install=False):
+    """
+    Returns the path of java for the specified minecraft version
+    If install and the java version is not installed, it will be downloaded.
+    """
+>>>>>>> Stashed changes
+=======
+async def getJavaPath(mcVersion: str):
+>>>>>>> temp
     javaVersion: int = 0
+    versionPrefix = int(mcVersion.split('.')[0])
     versionNum = int(mcVersion.split('.')[1])
+<<<<<<< Updated upstream
     if 8 <= versionNum <= 11:
-        checkForJavaInstall(8)
+        await checkForJavaInstall(8)
         javaVersion = 8
     elif 12 <= versionNum <= 16:
-        checkForJavaInstall(11)
+        await checkForJavaInstall(11)
         javaVersion = 11
     elif 17 <= versionNum <= 19:
-        checkForJavaInstall(17)
+        await checkForJavaInstall(17)
         javaVersion = 17
     elif 20 <= versionNum:
-        checkForJavaInstall(21)
+        await checkForJavaInstall(21)
         javaVersion = 21
+=======
+    if versionPrefix == 1:
+        if 8 <= versionNum <= 11:
+            await checkForJavaInstall(8, install)
+            javaVersion = 8
+        elif 12 <= versionNum <= 16:
+            await checkForJavaInstall(11, install)
+            javaVersion = 11
+        elif 17 <= versionNum <= 19:
+            await checkForJavaInstall(17, install)
+            javaVersion = 17
+        elif 20 <= versionNum:
+            await checkForJavaInstall(21, install)
+            javaVersion = 21
+        else:
+            logger.error(f"Version du jeu {mcVersion} non reconnue..")
+>>>>>>> Stashed changes
     else:
-        logger.error(f"Version du jeu {mcVersion} non reconnue..")
+        await checkForJavaInstall(21, install)
+        javaVersion = 21
     return javaDir / f"java{javaVersion}" / 'bin' / filename
 
 
-def createStartBatFile(serverName, version, maxRam, serverFileName):
-    javaPath = getJavaPath(version)
+async def createStartBatFile(serverName, version, maxRam, serverFileName):
+    javaPath = await getJavaPath(version)
     with open(serversDir / serverName / 'start.bat', "w") as file:
         file.write(f"@echo off \n\"{javaPath}\" -Xmx{maxRam}G -jar {serverFileName} --nogui")
 
@@ -127,10 +184,12 @@ async def editAutoForgeBatFile(serverName, mcVersion):
 
     forgeVersion = await getForgeVersion(mcVersion)
 
+    javaPath = await getJavaPath(mcVersion)
+
     # Override le start.bat pour le démarrer en noGUi est forcer l'utilisation du JRE portable installé
     with open(serverPath / "run.bat", 'w') as batFile:
         batFile.write(f"@echo off\n"
-                      f"{getJavaPath(mcVersion)} @user_jvm_args.txt @libraries/net/minecraftforge/forge/{mcVersion}-{forgeVersion}/"
+                      f"{javaPath} @user_jvm_args.txt @libraries/net/minecraftforge/forge/{mcVersion}-{forgeVersion}/"
                       f"win_args.txt %*\n")
 
 
@@ -164,19 +223,96 @@ def createFrpcFolder(server: mcUtilities.Server):
         file.write(mdContent)
 
 
+<<<<<<< HEAD
+<<<<<<< Updated upstream
+=======
+=======
+>>>>>>> temp
+async def downloadAndSendProgress(url, dest, stepName):
+    currentProgress: int = 0
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
+        async with client.stream("GET", url) as response:
+<<<<<<< HEAD
+            response.raise_for_status()
+            try:
+                length = response.headers.get("Content-Length")
+                fileSize = int(length) if length else None
+                with open(dest, "wb") as file:
+                    async for chunk in response.aiter_bytes():
+                        if not fileSize:
+                            # If the server did not send the file size
+                            await creationBus.broadcast({
+                                "step": stepName,
+                                "status": "downloading",
+                                "total": None,
+                                "downloaded": size(response.num_bytes_downloaded),
+                                "progress": None
+                            })
+                        else:
+                            currentProgressApprox = int(response.num_bytes_downloaded / fileSize * 100)
+                            if currentProgressApprox > currentProgress:
+                                # Only going up percent per percent
+                                currentProgress = currentProgressApprox
+                                await creationBus.broadcast({
+                                    "step": stepName,
+                                    "status": "downloading",
+                                    "total": size(fileSize),
+                                    "downloaded": size(response.num_bytes_downloaded),
+                                    "progress": currentProgress
+                                })
+                        file.write(chunk)
+            except httpx.HTTPStatusError:
+                await creationBus.broadcast({
+                    "step": stepName,
+                    "status": "error"
+                })
+                raise Exception("Impossible de trouver le fichier à télécharger")
+=======
+            length = response.headers.get("Content-Length")
+            fileSize = int(length) if length else None
+            with open(dest, "wb") as file:
+                async for chunk in response.aiter_bytes():
+                    if not fileSize:
+                        # If the server did not send the file size
+                        await creationBus.broadcast({
+                            "step": stepName,
+                            "status": "downloading",
+                            "total": None,
+                            "downloaded": size(response.num_bytes_downloaded),
+                            "progress": None
+                        })
+                    else:
+                        currentProgressApprox = math.floor(response.num_bytes_downloaded / fileSize)*100
+                        if currentProgressApprox > currentProgress:
+                            # Only going up percent per percent
+                            currentProgress = currentProgressApprox
+                            await creationBus.broadcast({
+                                "step": stepName,
+                                "status": "downloading",
+                                "total": size(fileSize),
+                                "downloaded": size(response.num_bytes_downloaded),
+                                "progress": currentProgress
+                            })
+                    file.write(chunk)
+>>>>>>> temp
+    await creationBus.broadcast({
+        "step": stepName,
+        "status": "downloaded"
+    })
+
+
+<<<<<<< HEAD
+>>>>>>> Stashed changes
+=======
+>>>>>>> temp
 async def handleSpigotDownload(version: str):
     # Construire le lien de téléchargement
     spigotServerJarLink = f"https://getbukkit.org/spigot/spigot-{version}.jar"
 
-    # Télécharger le jar
-    jarFile = requests.get(spigotServerJarLink)
-    if jarFile.status_code != 200:
-        logger.error(f"Erreur lors du téléchargement du fichier serveur jar spigot: {jarFile.status_code}")
-        return
     (jarsDir / "spigot").mkdir(parents=True, exist_ok=True)
-    # Ecriture du jar
-    with open(jarsDir / f"spigot/Spigot-{version}.jar", "wb") as file:
-        file.write(jarFile.content)
+
+    # Télécharger le jar
+    await downloadAndSendProgress(spigotServerJarLink, jarsDir / f"spigot/Spigot-{version}.jar", "jarDownload")
 
 
 async def handleSpigotCreation(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
@@ -195,7 +331,7 @@ async def handleSpigotCreation(name: str, uuid: UUID, type_: str, version: str, 
     creationDate: str = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     # Créer le fichier start.bat de lancement du serveur
-    createStartBatFile(name, version, ram, f'SpigotServer-{version}.jar')
+    await createStartBatFile(name, version, ram, f'SpigotServer-{version}.jar')
 
     availablePort = await tunneling.getAvailableLocalPort()
 
@@ -243,15 +379,10 @@ async def handleVanillaDownload(version: str) -> None:
     # Récuperation dans le manifest de version de l'url de téléchargement du fichier server
     serverJarUrl = thisVersionManifestRequest.json()['downloads']['server']['url']
 
-    # Télécharger le jar
-    jarFile = requests.get(serverJarUrl)
-    if jarFile.status_code != 200:
-        logger.error(f"Erreur lors du téléchargement du fichier serveur jar vanilla: {jarFile.status_code}")
-        return
     (jarsDir / "vanilla").mkdir(parents=True, exist_ok=True)
-    # Ecriture du jar
-    with open(jarsDir / f"vanilla/Vanilla-{version}.jar", "wb") as file:
-        file.write(jarFile.content)
+
+    # Télécharger le jar
+    await downloadAndSendProgress(serverJarUrl, jarsDir / f"vanilla/Vanilla-{version}.jar", "jarDownload")
 
 
 async def handleVanillaCreation(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
@@ -270,7 +401,7 @@ async def handleVanillaCreation(name: str, uuid: UUID, type_: str, version: str,
     creationDate: str = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     # Créer le fichier start.bat de lancement du serveur
-    createStartBatFile(name, version, ram, f'VanillaServer-{version}.jar')
+    await createStartBatFile(name, version, ram, f'VanillaServer-{version}.jar')
 
     availablePort = await tunneling.getAvailableLocalPort()
 
@@ -299,14 +430,9 @@ async def handlePaperDownload(version: str) -> None:
     # Récuperer le lien de téléchargement
     jarFileLink = paperVersionManifest[0]['downloads']["server:default"]["url"]
     # Télécharger le jar
-    jarFile = requests.get(jarFileLink)
-    if jarFile.status_code != 200:
-        logger.error(f"Erreur lors du téléchargement du fichier jar de paper: {jarFile.status_code}")
-        return
     (jarsDir / "paper").mkdir(parents=True, exist_ok=True)
-    # Ecriture du jar
-    with open(jarsDir / f"paper/Paper-{version}.jar", "wb") as file:
-        file.write(jarFile.content)
+
+    await downloadAndSendProgress(jarFileLink, jarsDir / f"paper/Paper-{version}.jar", "jarDownload")
 
 
 async def handlePaperCreation(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
@@ -331,7 +457,7 @@ async def handlePaperCreation(name: str, uuid: UUID, type_: str, version: str, r
     logger.info(f"{creationDate = }")
 
     # Créer le fichier start.bat de lancement du serveur
-    createStartBatFile(name, version, ram, f'PaperServer-{version}.jar')
+    await createStartBatFile(name, version, ram, f'PaperServer-{version}.jar')
 
     availablePort = await tunneling.getAvailableLocalPort()
 
@@ -366,7 +492,7 @@ async def getForgeVersion(version):
     else:
         logger.error(f"Err forgeNoSupport: Forge ne supporte pas la version {version}, adapter les fichiers de config "
                      f"front")
-        return
+        return None
 
 
 async def handleForgeDownload(version: str):
@@ -378,14 +504,8 @@ async def handleForgeDownload(version: str):
     jarFileLink = (f"https://maven.minecraftforge.net/net/minecraftforge/forge/{version}-{forgeVersion}/"
                    f"forge-{version}-{forgeVersion}-installer.jar")
     # Télécharger le jar
-    jarFile = requests.get(jarFileLink)
-    if jarFile.status_code != 200:
-        logger.error(f"Erreur lors du téléchargement du fichier jar de forge: {jarFile.status_code}")
-        return
     (jarsDir / "forge").mkdir(parents=True, exist_ok=True)
-    # Ecriture du jar
-    with open(jarsDir / f"forge/ForgeInstaller-{version}.jar", "wb") as file:
-        file.write(jarFile.content)
+    await downloadAndSendProgress(jarFileLink, jarsDir / f"forge/ForgeInstaller-{version}.jar", "jarDownload")
 
 
 async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
@@ -410,7 +530,7 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
     # Si la version de forge est supérieur ou égale à 1.17, un bat sera généré automatiquement
     if int(version.split('.')[1]) < 17:
         # Créer le fichier start.bat de lancement du serveur
-        createStartBatFile(name, version, ram, f'minecraft_server.{version}.jar')
+        await createStartBatFile(name, version, ram, f'minecraft_server.{version}.jar')
     else:
         # Il est cependant nécessaire de modifier le fichier bat généré
         await editAutoForgeBatFile(name, version)
@@ -431,6 +551,8 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
 
 
 async def createServer(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
+    # Force installation of java in the first place if it isn't already.
+    _ = await getJavaPath(version, install=True)
     match type_:
         case "vanilla":
             server = await handleVanillaCreation(name, uuid, type_, version, ram, owner)

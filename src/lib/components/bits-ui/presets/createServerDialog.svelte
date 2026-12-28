@@ -60,10 +60,10 @@
     }
     errorMsg = "";
 
-    console.warn("CLOSING CREATE SERV DIAL");
     uiStore.closeDialog("createServerDialog");
 
-    uiStore.load("Téléchargement des fichiers");
+    uiStore.openDialog("serverCreationProgress");
+
     const { data, error } = await supabase.auth.getSession();
     if (error) {
       console.error("Can't get user");
@@ -89,7 +89,7 @@
 
     await folderSystem.addServer(sData.uuid);
 
-    uiStore.stopLoad();
+    uiStore.closeDialog("serverCreationProgress");
 
     refreshFoldersFunction();
   }

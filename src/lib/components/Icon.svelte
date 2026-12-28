@@ -6,6 +6,7 @@
     style,
     className="",
     vb = "0 0 256 256",
+    strokeWidth,
     onclick = () => {},
   } = $props();
 </script>
@@ -16,6 +17,7 @@
   height={size}
   class={className}
   fill={color}
+  style:stroke-width=strokeWidth
   {style}
   viewBox={vb}><path d={path}></path></svg
 >
