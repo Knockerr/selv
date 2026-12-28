@@ -9,6 +9,7 @@
   import { uiStore } from "../uiComponentsStore.svelte";
   import { getMinecraftVersions } from "$lib/manifestsManager.svelte";
   import { supabase } from "$lib/supabaseClient.svelte";
+  import { stats } from "$lib/stores/stats.svelte";
 
   const { refreshFoldersFunction } = $props();
 
@@ -88,6 +89,8 @@
     const sData = await response.json();
 
     await folderSystem.addServer(sData.uuid);
+
+    stats.addRecentServer(sData.uuid)
 
     uiStore.closeDialog("serverCreationProgress");
 
