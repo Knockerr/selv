@@ -86,10 +86,20 @@
   <GridElem title="Performances des serveurs" reloadable onReload={reloadKey}>
     <div class="card">
       <div class="valuesContainer">
-        <StatDisplayer title="RAM utilisée" value={ram} unit="Go" />
-        <StatDisplayer title="CPU utilisé" value={cpu} unit="%" />
-        <StatDisplayer title="Débit descendant" value={download} unit="Ko.s" />
-        <StatDisplayer title="Débit ascendant" value={upload} unit="Ko.s" />
+        <StatDisplayer title="RAM utilisée" value={ram} unit="Go" round />
+        <StatDisplayer title="CPU utilisé" value={cpu} unit="%" round />
+        <StatDisplayer
+          title="Débit descendant"
+          value={download}
+          unit="Ko.s"
+          round
+        />
+        <StatDisplayer
+          title="Débit ascendant"
+          value={upload}
+          unit="Ko.s"
+          round
+        />
       </div>
       <div class="graphContainer">
         <span class="graphTitle">Dernière demie-heure</span>

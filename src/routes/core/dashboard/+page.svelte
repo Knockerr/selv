@@ -62,13 +62,15 @@
 
   .dashContainer {
     width: 100%;
-    height: 100%;
+    max-height: 95%;
     flex: 1;
     box-sizing: border-box;
     padding: 20px;
     display: flex;
     flex-direction: column;
     overflow-y: scroll;
+    padding-bottom: 30px;
+    box-sizing: border-box;
   }
 
   .titleSection {

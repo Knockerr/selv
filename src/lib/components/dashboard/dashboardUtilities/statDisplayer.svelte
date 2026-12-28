@@ -1,11 +1,13 @@
 <script>
-  const { title, value, unit = "", style } = $props();
+  const { title, value, unit = "", round=false, style } = $props();
+
+  const displayedValue = $derived(round ? Number(value).toFixed(2) : value);
 </script>
 
 <div class="component" {style}>
   <span class="title">{title}</span>
   <div class="valueRow">
-    <span class="value">{value}</span>
+    <span class="value">{displayedValue}</span>
     {#if unit}
       <span class="unit">{unit}</span>
     {/if}

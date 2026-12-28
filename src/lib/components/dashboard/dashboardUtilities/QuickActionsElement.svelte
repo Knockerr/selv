@@ -32,7 +32,7 @@
     color: white;
     font-family: "Open Sans", sans-serif;
     width: 92%;
-    height: 40px;
+    flex: 0 0 40px;
     font-size: 14px;
     padding: 8px 16px;
     display: flex;
@@ -50,7 +50,7 @@
     position: relative;
     left: -100px;
     height: 125%;
-    width: 150%;
+    width: 200%;
     z-index: 999;
     position: absolute;
     background-color: transparent;

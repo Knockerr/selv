@@ -93,8 +93,8 @@
       icon: pathDb.question,
       color: "#5865F2",
       onclick: () => {
-        openUrl("https://discord.gg/FVh9daFrH7");
-      }, // TODO : Goto discord link
+        openUrl("https://discord.selvmc.com");
+      },
     },
   ]);
 </script>
@@ -115,11 +115,17 @@
 
 <style>
   .card {
+    --spacing: clamp(4px, calc(30px - 2dvh), 20px);
+
     height: 100%;
+    max-height: 100%;
     width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 11px;
+    justify-content: space-evenly;
+    gap: var(--spacing);
+    padding-bottom: calc(var(--spacing) + 5px);
+    box-sizing: border-box;
   }
 </style>

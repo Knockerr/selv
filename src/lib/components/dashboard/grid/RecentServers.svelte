@@ -11,7 +11,7 @@
 <GridElem title="Serveurs récents">
   <div class="card" class:empty={recentServers.size === 0}>
     <div class="defaultContent">
-      Aucun serveur à afficher. Crééez un serveur pour commencer.
+      Aucun serveur à afficher. Créez un serveur pour commencer.
     </div>
     {#each recentServers as uuid}
       <RecentServerItem {uuid} />
