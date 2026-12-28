@@ -1,6 +1,5 @@
 import datetime
 import json
-import math
 import os
 import pathlib
 import platform
@@ -50,15 +49,7 @@ else:
     raise OSError("Unsupported OS")
 
 
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-def checkForJavaInstall(javaVersion):
-=======
 async def checkForJavaInstall(javaVersion, install=False):
->>>>>>> Stashed changes
-=======
-async def checkForJavaInstall(javaVersion):
->>>>>>> temp
     """
     Checks if java version has already been downloaded, else if install downloads it
 
@@ -102,18 +93,6 @@ async def checkForJavaInstall(javaVersion):
             shutil.move(str(item), str(javaVersionFile))
         # Suppression du dossier intérmediaire
         dossierIntermediaire.rmdir()
-<<<<<<< Updated upstream
-    else:
-        await creationBus.broadcast({
-            "step": "javaDownload",
-            "status": "existing"
-        })
-        logger.info("Le fichier java à déja été téléchargé, saut de l'étape de téléchargement.")
-
-
-<<<<<<< HEAD
-def getJavaPath(mcVersion: str):
-=======
     elif javaFile.exists() and install:
         await creationBus.broadcast({
             "step": "javaDownload",
@@ -127,27 +106,9 @@ async def getJavaPath(mcVersion: str, install=False):
     Returns the path of java for the specified minecraft version
     If install and the java version is not installed, it will be downloaded.
     """
->>>>>>> Stashed changes
-=======
-async def getJavaPath(mcVersion: str):
->>>>>>> temp
     javaVersion: int = 0
     versionPrefix = int(mcVersion.split('.')[0])
     versionNum = int(mcVersion.split('.')[1])
-<<<<<<< Updated upstream
-    if 8 <= versionNum <= 11:
-        await checkForJavaInstall(8)
-        javaVersion = 8
-    elif 12 <= versionNum <= 16:
-        await checkForJavaInstall(11)
-        javaVersion = 11
-    elif 17 <= versionNum <= 19:
-        await checkForJavaInstall(17)
-        javaVersion = 17
-    elif 20 <= versionNum:
-        await checkForJavaInstall(21)
-        javaVersion = 21
-=======
     if versionPrefix == 1:
         if 8 <= versionNum <= 11:
             await checkForJavaInstall(8, install)
@@ -163,7 +124,6 @@ async def getJavaPath(mcVersion: str):
             javaVersion = 21
         else:
             logger.error(f"Version du jeu {mcVersion} non reconnue..")
->>>>>>> Stashed changes
     else:
         await checkForJavaInstall(21, install)
         javaVersion = 21
@@ -223,18 +183,12 @@ def createFrpcFolder(server: mcUtilities.Server):
         file.write(mdContent)
 
 
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-=======
-=======
->>>>>>> temp
 async def downloadAndSendProgress(url, dest, stepName):
     currentProgress: int = 0
     async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
         async with client.stream("GET", url) as response:
-<<<<<<< HEAD
-            response.raise_for_status()
             try:
+                response.raise_for_status()
                 length = response.headers.get("Content-Length")
                 fileSize = int(length) if length else None
                 with open(dest, "wb") as file:
@@ -267,44 +221,12 @@ async def downloadAndSendProgress(url, dest, stepName):
                     "status": "error"
                 })
                 raise Exception("Impossible de trouver le fichier à télécharger")
-=======
-            length = response.headers.get("Content-Length")
-            fileSize = int(length) if length else None
-            with open(dest, "wb") as file:
-                async for chunk in response.aiter_bytes():
-                    if not fileSize:
-                        # If the server did not send the file size
-                        await creationBus.broadcast({
-                            "step": stepName,
-                            "status": "downloading",
-                            "total": None,
-                            "downloaded": size(response.num_bytes_downloaded),
-                            "progress": None
-                        })
-                    else:
-                        currentProgressApprox = math.floor(response.num_bytes_downloaded / fileSize)*100
-                        if currentProgressApprox > currentProgress:
-                            # Only going up percent per percent
-                            currentProgress = currentProgressApprox
-                            await creationBus.broadcast({
-                                "step": stepName,
-                                "status": "downloading",
-                                "total": size(fileSize),
-                                "downloaded": size(response.num_bytes_downloaded),
-                                "progress": currentProgress
-                            })
-                    file.write(chunk)
->>>>>>> temp
     await creationBus.broadcast({
         "step": stepName,
         "status": "downloaded"
     })
 
 
-<<<<<<< HEAD
->>>>>>> Stashed changes
-=======
->>>>>>> temp
 async def handleSpigotDownload(version: str):
     # Construire le lien de téléchargement
     spigotServerJarLink = f"https://getbukkit.org/spigot/spigot-{version}.jar"
@@ -521,7 +443,7 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
     shutil.copy(jarsDir / 'forge' / f'ForgeInstaller-{version}.jar', serversDir / name / f'ForgeInstaller.jar')
     # Executer l'installeur nouvellement créé
     subprocess.run(
-        [str(getJavaPath(version)), "-jar", "ForgeInstaller.jar", "--installServer"],
+        [str(await getJavaPath(version)), "-jar", "ForgeInstaller.jar", "--installServer"],
         cwd=(serversDir / name)
     )
 
