@@ -24,24 +24,20 @@
   async function waitForBackend() {
     // Function returns true if backend couldn't start
     step = "Attente du démarrage des services";
-    let count = 0;
-    // Time after which backend is considered to have crashed (in secs)
-    const timeout = 10;
-    const interval = setInterval(async () => {
-      count += 1;
-      const up = await isInternalBackendUp();
-      console.warn(count);
-      if (up) {
-        clearInterval(interval);
+    const deadline = Date.now() + 10_000;
+
+    while (Date.now() < deadline) {
+      if (await isInternalBackendUp()) {
         step = "Service démarré";
         return false;
-      } else if (count > timeout * 2) {
-        step =
-          "ERREUR : Les services ne répondent pas. Essayez de redémarrer le logiciel";
-        stepIsError = true;
-        return true;
       }
-    }, 500);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+
+    step =
+      "ERREUR : Les services ne répondent pas. Essayez de redémarrer le logiciel";
+    stepIsError = true;
+    return true;
   }
 
   onMount(async () => {
