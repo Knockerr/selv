@@ -4,8 +4,10 @@ import platformdirs as plat
 from loguru import logger
 from pathlib import Path
 
-# Get the user app directory
-appDir = plat.PlatformDirs(appname="Selv", appauthor=False)
+# Get the user app datas directory
+appDataDir = plat.PlatformDirs(appname="SelvData", appauthor=False)
+appDataDirPath = appDataDir.user_data_path
+appDataDirPath.mkdir(parents=True, exist_ok=True)
 
 # TODO : Create db functions "execute", "fetch", etc... to centralize db access
 
@@ -16,7 +18,7 @@ def initDb():
     This function is executed at each start of the backend.
     """
     logger.debug("Initialising database...")
-    dbPath = appDir.user_data_path / "datas.db"
+    dbPath = appDataDirPath / "datas.db"
 
     # Create file if not exists
     dbPath.parent.mkdir(parents=True, exist_ok=True)
@@ -76,7 +78,7 @@ def initDb():
 
 
 def getConnexion() -> sqlite3.Connection:
-    conn = sqlite3.connect(appDir.user_data_path / "datas.db")
+    conn = sqlite3.connect(appDataDirPath / "datas.db")
     conn.row_factory = sqlite3.Row
     return conn
 

@@ -32,11 +32,15 @@ logger.add(
     colorize=True
 )
 
+appDataDir = plat.PlatformDirs(appname="SelvData", appauthor=False)
+appDataDirPath = appDataDir.user_data_path
+
 appDir = plat.PlatformDirs(appname="Selv", appauthor=False)
-serversDir = appDir.user_data_path / 'servers'
-jarsDir = appDir.user_data_path / 'jars'
-javaDir = appDir.user_data_path / 'JREs'
-datasDir = appDir.user_data_path / 'datas'
+appDirPath = appDir.user_data_path
+
+serversDir = appDataDirPath / 'servers'
+jarsDir = appDirPath / 'jars'
+javaDir = appDirPath / 'JREs'
 
 creationBus: EventBus = eventBuses.getCreationBus()
 

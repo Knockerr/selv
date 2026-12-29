@@ -16,6 +16,12 @@
         },
         {
           "path": "$LOCALDATA/Selv/**"
+        },
+        {
+          "path": "$LOCALDATA/SelvData"
+        },
+        {
+          "path": "$LOCALDATA/SelvData/**"
         }
       ]
     },
@@ -24,6 +30,9 @@
       "allow": [
         {
           "path": "$LOCALDATA/Selv/**"
+        },
+        {
+          "path": "$LOCALDATA/SelvData/**"
         }
       ]
     },
@@ -32,6 +41,9 @@
       "allow": [
         {
           "path": "$LOCALDATA/Selv/**"
+        },
+        {
+          "path": "$LOCALDATA/SelvData/**"
         }
       ]
     },
@@ -40,6 +52,9 @@
       "allow": [
         {
           "path": "$LOCALDATA/Selv/**"
+        },
+        {
+          "path": "$LOCALDATA/SelvData/**"
         }
       ]
     },
@@ -48,6 +63,9 @@
       "allow": [
         {
           "path": "$LOCALDATA/Selv/**"
+        },
+        {
+          "path": "$LOCALDATA/SelvData/**"
         }
       ]
     },

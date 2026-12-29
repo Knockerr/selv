@@ -8,8 +8,10 @@ from loguru import logger
 
 from utilities import db, tunneling
 
-appDir = plat.PlatformDirs(appname="Selv", appauthor=False)
-deletedServersDir = appDir.user_data_path / 'deletedServers'
+appDataDir = plat.PlatformDirs(appname="SelvData", appauthor=False)
+appDataDirPath = appDataDir.user_data_path
+
+deletedServersDir = appDataDirPath / 'deletedServers'
 
 
 def softDelete(uuid):
