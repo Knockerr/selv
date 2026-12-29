@@ -16,10 +16,8 @@ jobs:
         include:
           - platform: 'ubuntu-22.04'
             args: ''
-            binary_name: 'selv-backend-x86_64-unknown-linux-gnu'
           - platform: 'windows-latest'
             args: ''
-            binary_name: 'selv-backend-x86_64-pc-windows-msvc'
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -43,7 +41,7 @@ jobs:
           cd backend/
           python -m PyInstaller main.spec --distpath ../src-tauri/binaries
         env:
-          BINARY_NAME: ${{ matrix.binary_name }}
+          BINARY_NAME: "selv-backend"
 
       # Buil tauri app
 
