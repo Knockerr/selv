@@ -13,6 +13,8 @@
 
   // Chance icon in taskbar depending on system theme
   onMount(() => {
+    document.getElementById("tempLogo")?.remove();
+
     const media = window.matchMedia("(prefers-color-scheme: light)");
 
     const updateIcon = () => {

@@ -79,12 +79,13 @@ export const post = async (endpoint, body, headers) => {
     return data;
 }
 
-export const get = async (endpoint, headers) => {
+export const get = async (endpoint, headers, timeout = 10000, expectError = false) => {
     try {
         const res = await fetch(
             endpoint, {
                 method: "GET",
-                headers: headers || {}
+                headers: headers || {},
+                signal: AbortSignal.timeout(timeout)
             }
         );
 
@@ -112,9 +113,26 @@ export const get = async (endpoint, headers) => {
         return data;
 
     } catch (error) {
-        console.error(error);
+        if (!expectError) {
+            console.error(error);
+        }
+        throw (e)
+        return;
     }
 };
+
+
+export const isInternalBackendUp = async () => {
+    try {
+        const res = await get("http://localhost:40401/", {}, 500, true);
+        if (!res) {
+            return false
+        }
+    } catch (e) {
+        return false;
+    }
+    return true;
+}
 
 export const postServer = async (uuid, action, body) => {
     return await post(`http://localhost:40401/api/servers/${uuid}/${action}`, body)
