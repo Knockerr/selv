@@ -128,4 +128,10 @@
     padding-bottom: calc(var(--spacing) + 5px);
     box-sizing: border-box;
   }
+
+  @media (max-height: 1000px) {
+    .card :global(button.component:last-child) {
+      display: none;
+    }
+  }
 </style>

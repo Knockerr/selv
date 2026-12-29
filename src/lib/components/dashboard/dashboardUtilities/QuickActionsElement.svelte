@@ -32,7 +32,7 @@
     color: white;
     font-family: "Open Sans", sans-serif;
     width: 92%;
-    flex: 0 0 40px;
+    flex: 0 0 38px;
     font-size: 14px;
     padding: 8px 16px;
     display: flex;

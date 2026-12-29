@@ -59,6 +59,7 @@
     display: flex;
     flex-direction: row;
     position: relative;
+    top: -10px;
   }
 
   .graph {
