@@ -1,5 +1,4 @@
 <script>
-	import favicon from '$lib/assets/favicon.svg';
 	import TopNavBar from '$lib/components/topNavBar.svelte';
     import SideBar from '$lib/components/sideBar.svelte'
 

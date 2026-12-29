@@ -1,5 +1,4 @@
 <script>
-  import favicon from "$lib/assets/favicon.svg";
   import LoadingDialog from "$lib/components/bits-ui/LoadingDialog.svelte";
   import { onDestroy, onMount } from "svelte";
 
@@ -35,10 +34,6 @@
 </script>
 
 <svelte:window />
-
-<svelte:head>
-  <link rel="icon" href={favicon} />
-</svelte:head>
 
 {@render children()}
 

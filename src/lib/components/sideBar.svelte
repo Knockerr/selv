@@ -1,14 +1,13 @@
 <script>
   import SideBarButton from "$lib/components/sideBarButton.svelte";
   import { pathDb } from "$lib/icons/pathDb.js";
-  import logo from "$lib/assets/logo-simple-light.svg";
   import { openUrl } from "@tauri-apps/plugin-opener";
-  
+  import Logo from "./Logo.svelte";
+  import { goto } from "$app/navigation";
 </script>
 
 <div class="container">
-  <img src={logo} alt="LOGO" id="logo" />
-
+  <div id="logo"><Logo width="70px" onclick={() => {goto("/core/dashboard")}} /></div>
   <ul id="topOptions">
     <SideBarButton
       href="/core/dashboard"
@@ -78,10 +77,7 @@
 
 <style>
   #logo {
-    padding: 0;
-    height: auto;
-    width: 60px;
-    margin-top: 20px;
+    margin-top: 30px;
   }
 
   .container {
