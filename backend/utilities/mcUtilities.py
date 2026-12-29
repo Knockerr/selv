@@ -617,7 +617,7 @@ class Server:
         Returns: The duplicated server uuid
         """
         creationDate: str = datetime.now(timezone.utc).isoformat(timespec="seconds")
-        source = self.path
+        source = str(self.path)
         # Constructing new server path
         dest = self.path.split("\\")
         dest[-1] = duplicateName

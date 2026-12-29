@@ -1,7 +1,6 @@
 <script>
-  
-
   import { goto } from "$app/navigation";
+  import { uiStore } from "$lib/components/bits-ui/uiComponentsStore.svelte";
   import Console from "$lib/components/panel/console.svelte";
   import DataDisplayer from "$lib/components/panel/dataDisplayer.svelte";
   import PanelTabList from "$lib/components/panel/panelTabList.svelte";
@@ -10,7 +9,9 @@
   const { children } = $props();
 
   const params = new URLSearchParams(window.location.search);
-  let uuid = params.get("uuid") ?? "demoUuid";
+  let uuid = params.get("uuid") ?? "";
+
+  uiStore.setCurrentUuid(uuid);
 </script>
 
 <div class="container">
@@ -31,7 +32,7 @@
     align-items: center;
   }
 
-  .children{
+  .children {
     width: 100%;
     height: 100%;
   }

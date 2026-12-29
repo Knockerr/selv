@@ -8,6 +8,7 @@
   import Confirm from "../baseComponents/Confirm.svelte";
   import { uiStore } from "../uiComponentsStore.svelte";
   import { stats } from "$lib/stores/stats.svelte";
+  import { goto } from "$app/navigation";
 
   const uuid = $derived(uiStore.currentUuid);
   let serverName = $state("Chargement...");
@@ -21,6 +22,7 @@
 
   async function softDeleteServer() {
     const result = await postServer(uuid, "softDelete");
+    goto("/core/serverList");
     await folderSystem.removeServer(result.uuid);
     await stats.removeRecentServer(result.uuid);
   }
