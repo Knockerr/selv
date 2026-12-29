@@ -117,4 +117,4 @@ if __name__ == "__main__":
     dbManager.initDb()
     softDelete.checkForTotalDeletion()
     utilities.miscellaneous.initLogger()
-    uvicorn.run(app, host="127.0.0.1", port=40401, reload=False)
+    uvicorn.run(app, host="127.0.0.1", port=40401, reload=False, http="h11")
