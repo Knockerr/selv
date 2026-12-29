@@ -72,7 +72,7 @@ def restore(uuid):
 
     cursor.execute(f"""
             UPDATE servers
-            SET deletionTime = NULL
+            SET deletion_time = NULL
             WHERE uuid=?;
         """, (str(uuid),))
     conn.commit()
