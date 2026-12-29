@@ -8,6 +8,12 @@
   let serversUptimes = $state([]);
   let mostUsedVersions = $state([]);
 
+  const empty = $derived(!serversTypes.length && !serversUptimes.length);
+
+  $inspect(empty);
+  $inspect(serversTypes);
+  $inspect(serversUptimes);
+
   function formatSec(sec) {
     const hours = Math.floor(sec / 3600);
     sec %= 3600;
@@ -60,24 +66,30 @@
 </script>
 
 <GridElem title="Statistiques" reloadable onReload={updateDatas}>
-  <div class="card">
-    <ServerStat
-      graphType="pie"
-      data={serversTypes}
-      title="Types de serveurs"
-      description="Répartition des types de vos serveurs"
-      tooltipLabel="Nombre de serveurs"
-    />
-    <div class="uptimes">
+  {#if empty}
+    <div class="emptyCard">
+      <span> Aucune statistique à afficher pour le moment... </span>
+    </div>
+  {:else}
+    <div class="card">
       <ServerStat
         graphType="pie"
-        data={serversUptimes}
-        title="Utilisation serveur"
-        description="Répartition du temps d'utilisation de vos serveurs"
-        tooltipLabel="Temps d'utilisation"
+        data={serversTypes}
+        title="Types de serveurs"
+        description="Répartition des types de vos serveurs"
+        tooltipLabel="Nombre de serveurs"
       />
+      <div class="uptimes">
+        <ServerStat
+          graphType="pie"
+          data={serversUptimes}
+          title="Utilisation serveur"
+          description="Répartition du temps d'utilisation de vos serveurs"
+          tooltipLabel="Temps d'utilisation"
+        />
+      </div>
     </div>
-  </div>
+  {/if}
 </GridElem>
 
 <style>
@@ -86,6 +98,19 @@
     width: 100%;
     display: flex;
     flex-direction: row;
+  }
+
+  .emptyCard {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  span {
+    font-size: 0.95rem;
+    color: var(--foreground-alt);
   }
 
   @media (max-width: 1550px) {
