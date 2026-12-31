@@ -6,7 +6,8 @@
   import { onDestroy, untrack } from "svelte";
   let {
     open = $bindable(false),
-    closeButton,
+    closeButtonSnippet,
+    hideCloseCross = false,
     contentProps,
     title,
     description,
@@ -14,8 +15,10 @@
     name,
     contentClass,
     empty = false,
+    noClosing = false,
     ...others
   } = $props();
+  // No closing means the dialog will stay open even if interaction with overlay occurs
 
   // Open the dialog from the store
   let dialogOpenTrigger = $derived(uiStore.isDialogOpen(name));
@@ -45,6 +48,7 @@
     />
     <Dialog.Content
       class="rounded-card-lg bg-background-dark shadow-popover data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 outline-hidden fixed left-[50%] top-[50%] z-9999 w-full max-w-[calc(100% - 2rem)] translate-x-[-50%] translate-y-[-50%] border p-5 sm:max-w-122.5 md:w-full flex flex-col max-h-170 overflow-y-scroll overflow-x-hidden"
+      interactOutsideBehavior={noClosing ? "ignore" : "close"}
     >
       {#if !empty}
         <Dialog.Title
@@ -64,24 +68,26 @@
             {description}
           </Dialog.Description>
           {@render children?.()}
-          {#if closeButton}
+          {#if closeButtonSnippet}
             <div class="w-full flex flex-row justify-end">
               <Dialog.Close
                 class="w-fit h-fit outline-none border-none bg-transparent right-5"
               >
-                {@render closeButton?.()}
+                {@render closeButtonSnippet?.()}
               </Dialog.Close>
             </div>
           {/if}
         </div>
-        <Dialog.Close
-          class="focus-visible:ring-foreground focus-visible:ring-offset-background focus-visible:outline-hidden absolute right-5 top-5 rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] bg-transparent border-none outline-hidden "
-        >
-          <div>
-            <X class="text-foreground size-5" />
-            <span class="sr-only">Close</span>
-          </div>
-        </Dialog.Close>
+        {#if !hideCloseCross}
+          <Dialog.Close
+            class="focus-visible:ring-foreground focus-visible:ring-offset-background focus-visible:outline-hidden absolute right-5 top-5 rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.98] bg-transparent border-none outline-hidden "
+          >
+            <div>
+              <X class="text-foreground size-5" />
+              <span class="sr-only">Close</span>
+            </div>
+          </Dialog.Close>
+        {/if}
       {:else}
         {@render children?.()}
       {/if}

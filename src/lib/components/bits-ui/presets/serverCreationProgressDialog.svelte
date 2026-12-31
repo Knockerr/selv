@@ -106,7 +106,7 @@
   });
 </script>
 
-<Dialog name="serverCreationProgress" title="Création du serveur" bind:open>
+<Dialog name="serverCreationProgress" title="Création du serveur" bind:open noClosing hideCloseCross>
   <div class="wrapper">
     {#if createdServerType == "vanilla"}
       <VanillaCreationProgress {currentStepInfos} />

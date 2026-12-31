@@ -156,7 +156,7 @@
     Dossier du serveur
   </Button>
 
-  {#snippet closeButton()}
+  {#snippet closeButtonSnippet()}
     <Button iconPath={pathDb.plus} onclick={onServerImportClick}>
       Importer
     </Button>
