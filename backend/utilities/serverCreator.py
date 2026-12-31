@@ -596,13 +596,17 @@ def getServerRam(name, path):
         return "askUser"
 
 
-def importServer(name: str, path: str | pathlib.Path, ram, version, serverType, uuid, owner):
+async def importServer(name: str, path: str | pathlib.Path, ram, version, serverType, uuid, owner):
     # TODO: Create a system that automatically gets servers datas
     # Récuperer la date
     creationDate: str = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-    logger.debug("Création du serveur")
+    availablePort = await tunneling.getAvailableLocalPort()
+
+    logger.debug("Import du serveur")
     # Créer le serveur
-    server = mcUtilities.Server(name, creationDate, creationDate, ram, version, serverType, path, uuid, owner)
+    server = mcUtilities.Server(name=name, creationDate=creationDate, lastUseDate=creationDate, maxRam=ram,
+                                version=version, serverType=serverType, path=path, uuid=uuid, owner=owner,
+                                localPort=availablePort)
     server.init()
     logger.debug(f"Objet Server de {name} créé et sauvegardé.")

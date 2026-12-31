@@ -294,7 +294,7 @@ async def importServerR(config: importConfig):
 
     logger.info(f"Importing server {name}")
     uuid = str(uuidLib.uuid4())
-    utilities.serverCreator.importServer(name, path, ram, version, serverType, uuid, owner)
+    await utilities.serverCreator.importServer(name, path, ram, version, serverType, uuid, owner)
     return {"status": "imported", "uuid": uuid}
 
 
