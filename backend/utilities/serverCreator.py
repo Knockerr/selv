@@ -403,7 +403,7 @@ async def handlePaperDownload(version: str) -> None:
 
 async def handlePaperCreation(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
     # Shield qui empeche le téléchargement de versions non prises en charge
-    if int(version.split('.')[1]) < 12:
+    if int(version.split('.')[0]) == 1 and int(version.split('.')[1]) < 12:
         logger.error("Seul les versions supérieur a la 1.12 sont stable et suportées par paper.")
         return
     # Vérification : Si le fichier n'est pas déja téléchargé, l'installer.
@@ -537,7 +537,7 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
     os.remove(serversDir / name / "ForgeInstaller.jar")
 
     # Si la version de forge est supérieur ou égale à 1.17, un bat sera généré automatiquement
-    if int(version.split('.')[1]) < 17:
+    if int(version.split('.')[0]) == 1 and int(version.split('.')[1]) < 17:
         # Créer le fichier start.bat de lancement du serveur
         await createStartBatFile(name, version, ram, f'minecraft_server.{version}.jar')
     else:
