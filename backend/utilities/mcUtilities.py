@@ -239,7 +239,10 @@ class ServerManager:
     async def trackConsole(self):
         logger.debug(f"Now tracking console")
         async for line_byte in self.process.stdout:
-            line = line_byte.decode().strip()
+            try:
+                line = line_byte.decode("utf-8").strip()
+            except UnicodeDecodeError:
+                line = line_byte.decode("cp1252").strip()
             if line:
                 for queue in self.consoleSubscribers:
                     await queue.put(line)
