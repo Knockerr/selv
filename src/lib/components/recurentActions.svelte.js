@@ -154,7 +154,6 @@ export const postDeletedServer = async (uuid, endpoint) => {
 export const getAccessToken = async () => {
     await supabase.auth.refreshSession()
     const session = await supabase.auth.getSession()
-    console.warn(session)
     // Letting time for new token to activate
     await new Promise(r => setTimeout(r, 200));
 

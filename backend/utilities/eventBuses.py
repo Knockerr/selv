@@ -23,7 +23,6 @@ class EventBus:
 
     async def broadcast(self, data: str or dict):
         self.currentVal = data
-        logger.info(f"BROADCASTING : {data}")
         for subscriber in self.subscribers:
             await subscriber(data)
 

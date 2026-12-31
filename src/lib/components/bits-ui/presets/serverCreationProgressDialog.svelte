@@ -39,9 +39,6 @@
     // This function tries to define all possible caracteristics.
     // Each of them will only be used if expected by the step anyways, so some of them
     //  being undefined doesn't break anything
-    console.warn("DATAAS");
-    console.warn(data);
-
     if (data.status == "running") {
       currentStepInfos.status = "current";
       currentStepInfos.total = data.total;
