@@ -272,4 +272,9 @@
     background: #2c55a0;
     color: black;
   }
+
+  span{
+    font-size: 0.8rem;
+    color: var(--foreground-alt);
+  }
 }
