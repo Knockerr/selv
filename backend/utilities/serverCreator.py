@@ -130,22 +130,21 @@ async def getJavaPath(mcVersion: str, install=False):
     versionNum = int(mcVersion.split('.')[1])
     if versionPrefix == 1:
         if 8 <= versionNum <= 11:
-            await checkForJavaInstall(8, install)
             javaVersion = 8
         elif 12 <= versionNum <= 16:
-            await checkForJavaInstall(11, install)
             javaVersion = 11
         elif 17 <= versionNum <= 19:
-            await checkForJavaInstall(17, install)
             javaVersion = 17
         elif 20 <= versionNum:
-            await checkForJavaInstall(21, install)
             javaVersion = 21
         else:
             logger.error(f"Version du jeu {mcVersion} non reconnue..")
     else:
-        await checkForJavaInstall(21, install)
-        javaVersion = 21
+        # Versions plus récentes
+        if versionPrefix >= 26:
+            javaVersion = 25
+
+    await checkForJavaInstall(javaVersion, install)
     return javaDir / f"java{javaVersion}" / 'bin' / filename
 
 
