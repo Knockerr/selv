@@ -152,14 +152,14 @@ async def getJavaPath(mcVersion: str, install=False):
 async def createStartBatFile(serverName, version, maxRam, serverFileName):
     javaPath = await getJavaPath(version)
     with open(serversDir / serverName / 'start.bat', "w") as file:
-        file.write(f"@echo off \n\"{javaPath}\" -Xmx{maxRam}G -jar {serverFileName} --nogui")
+        file.write(f"@echo off \n\"{javaPath}\" -Xmx{maxRam}G -jar {serverFileName} nogui")
 
 
-async def editAutoForgeBatFile(serverName, mcVersion):
+async def editAutoForgeBatFile(serverName, mcVersion, maxRam):
     serverPath = serversDir / serverName
     # Override les arguments de la JVM initiaux
     with open(serverPath / "user_jvm_args.txt", 'w') as argsFile:
-        argsFile.write(" -Xmx4G")
+        argsFile.write(f" -Xmx{maxRam}G")
 
     forgeVersion = await getForgeVersion(mcVersion)
 
@@ -168,7 +168,7 @@ async def editAutoForgeBatFile(serverName, mcVersion):
     # Override le start.bat pour le démarrer en noGUi est forcer l'utilisation du JRE portable installé
     with open(serverPath / "run.bat", 'w') as batFile:
         batFile.write(f"@echo off\n"
-                      f"{javaPath} @user_jvm_args.txt @libraries/net/minecraftforge/forge/{mcVersion}-{forgeVersion}/"
+                      f"\"{javaPath}\" @user_jvm_args.txt @libraries/net/minecraftforge/forge/{mcVersion}-{forgeVersion}/"
                       f"win_args.txt %*\n")
 
 
@@ -543,7 +543,7 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
         await createStartBatFile(name, version, ram, f'minecraft_server.{version}.jar')
     else:
         # Il est cependant nécessaire de modifier le fichier bat généré
-        await editAutoForgeBatFile(name, version)
+        await editAutoForgeBatFile(name, version, ram)
 
     # Récuperer la date
     creationDate: str = datetime.now(timezone.utc).isoformat(timespec="seconds")
