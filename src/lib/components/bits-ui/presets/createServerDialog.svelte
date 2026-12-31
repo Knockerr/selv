@@ -11,6 +11,7 @@
   import { supabase } from "$lib/supabaseClient.svelte";
   import { stats } from "$lib/stores/stats.svelte";
   import { onMount } from "svelte";
+  import { get } from "$lib/components/recurentActions.svelte";
 
   const { refreshFoldersFunction } = $props();
 
@@ -61,6 +62,15 @@
       return;
     }
     errorMsg = "";
+
+    const isUsedData = await get(
+      "http://localhost:40401/api/servers/isUsed?name=" + currentName,
+      {},
+    );
+    if (isUsedData.used) {
+      errorMsg = "Nom déjà utilisé";
+      return;
+    }
 
     uiStore.closeDialog("createServerDialog");
 

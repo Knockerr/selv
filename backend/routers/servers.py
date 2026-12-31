@@ -94,6 +94,20 @@ def getServersUptimeR():
     return {"serversUptimes": serversUptimes}
 
 
+@router.get("/servers/isUsed")
+async def isNameUsed(name: str = ""):
+    if not name:
+        return
+    conn = db.getConnexion()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT 1 FROM servers WHERE name = ?;
+    """, (name,))
+    if cursor.fetchone():
+        return {"used": True}
+    return {"used": False}
+
+
 @router.get("/servers/{uuid}/serverListDatas")
 async def getServerDatas(uuid: UUID):
     conn = db.getConnexion()
