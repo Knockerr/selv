@@ -10,6 +10,7 @@
   import { getMinecraftVersions } from "$lib/manifestsManager.svelte";
   import { supabase } from "$lib/supabaseClient.svelte";
   import { stats } from "$lib/stores/stats.svelte";
+  import { onMount } from "svelte";
 
   const { refreshFoldersFunction } = $props();
 
@@ -63,6 +64,9 @@
 
     uiStore.closeDialog("createServerDialog");
 
+    uiStore.properties.trigger("serverCreationTrigger");
+    uiStore.properties.set("createdServerType", currentType);
+
     uiStore.openDialog("serverCreationProgress");
 
     const { data, error } = await supabase.auth.getSession();
@@ -90,7 +94,7 @@
 
     await folderSystem.addServer(sData.uuid);
 
-    stats.addRecentServer(sData.uuid)
+    stats.addRecentServer(sData.uuid);
 
     uiStore.closeDialog("serverCreationProgress");
 

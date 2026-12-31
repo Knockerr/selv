@@ -1,6 +1,7 @@
 function createUiComponentStore() {
     let store = $state({
         openDialogs: [],
+        properties: {},
         currentEditedFolder: "",
         currentUuid: "",
         loaderTitle: "",
@@ -55,8 +56,29 @@ function createUiComponentStore() {
         },
         get currentError() {
             return store.currentError;
+        },
+        get properties() {
+            return {
+                set(property, value) {
+                    store.properties[property] = value;
+                },
+                clear(property) {
+                    store.properties[property] = null;
+                },
+                get(property) {
+                    return store.properties[property];
+                },
+                setTrigger(property) {
+                    store.properties[property] = 0;
+                },
+                trigger(property) {
+                    // Designed for "trigger" properties (an int with a $effect that triggers when value changes)
+                    store.properties[property] += 1;
+                }
+            }
         }
     }
 }
 
 export const uiStore = createUiComponentStore();
+uiStore.properties.setTrigger("serverCreationTrigger");

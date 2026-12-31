@@ -147,6 +147,7 @@ async def serverState(webSocket: WebSocket, uuid: UUID):
     except Exception as e:
         logger.error(f"Error in state ws for {uuid} : {e}")
 
+
 @router.websocket("/creationProgress")
 async def creationProgress(webSocket: WebSocket):
     await webSocket.accept()
@@ -165,7 +166,6 @@ async def creationProgress(webSocket: WebSocket):
         logger.debug(f"Disconnected dl ws")
     except Exception as e:
         logger.error(f"Error in state ws : {e}")
-
 
 
 @router.websocket("/errorHandling/subscribe")  # TODO : Centralize error/logs operations in one module

@@ -1,3 +1,4 @@
+import asyncio
 import datetime
 import json
 import os
@@ -53,6 +54,20 @@ else:
     raise OSError("Unsupported OS")
 
 
+async def broadcastProgress(step, total=None, progress=None, progressRaw=None):
+    data = {
+        "step": step,
+        "status": "running",
+    }
+
+    # Only keeping elements that are provided
+    for key, val in {"total": total, "progress": progress,"progressRaw": progressRaw}.items():
+        if val:
+            data[key] = val
+
+    await creationBus.broadcast(data)
+
+
 async def checkForJavaInstall(javaVersion, install=False):
     """
     Checks if java version has already been downloaded, else if install downloads it
@@ -100,7 +115,7 @@ async def checkForJavaInstall(javaVersion, install=False):
     elif javaFile.exists() and install:
         await creationBus.broadcast({
             "step": "javaDownload",
-            "status": "existing"
+            "status": "skipped"
         })
         logger.info("Le fichier java à déja été téléchargé, saut de l'étape de téléchargement.")
 
@@ -169,6 +184,7 @@ def getFrpcBinaryPath():
 
 
 def createFrpcFolder(server: mcUtilities.Server):
+    # TODO : Maybe centralize frpc toml
     backendRoot = pathlib.Path(__file__).resolve().parent.parent
     folderPath = pathlib.Path(server.path) / ".selv"
     frpcFolderPath = folderPath / "frpc"
@@ -199,25 +215,14 @@ async def downloadAndSendProgress(url, dest, stepName):
                     async for chunk in response.aiter_bytes():
                         if not fileSize:
                             # If the server did not send the file size
-                            await creationBus.broadcast({
-                                "step": stepName,
-                                "status": "downloading",
-                                "total": None,
-                                "downloaded": size(response.num_bytes_downloaded),
-                                "progress": None
-                            })
+                            await broadcastProgress(stepName, None, None, size(response.num_bytes_downloaded))
                         else:
                             currentProgressApprox = int(response.num_bytes_downloaded / fileSize * 100)
                             if currentProgressApprox > currentProgress:
                                 # Only going up percent per percent
                                 currentProgress = currentProgressApprox
-                                await creationBus.broadcast({
-                                    "step": stepName,
-                                    "status": "downloading",
-                                    "total": size(fileSize),
-                                    "downloaded": size(response.num_bytes_downloaded),
-                                    "progress": currentProgress
-                                })
+                                await broadcastProgress(stepName, size(fileSize), currentProgress,
+                                                        size(response.num_bytes_downloaded))
                         file.write(chunk)
             except httpx.HTTPStatusError:
                 await creationBus.broadcast({
@@ -227,7 +232,7 @@ async def downloadAndSendProgress(url, dest, stepName):
                 raise Exception("Impossible de trouver le fichier à télécharger")
     await creationBus.broadcast({
         "step": stepName,
-        "status": "downloaded"
+        "status": "finished"
     })
 
 
@@ -275,12 +280,20 @@ async def handleVanillaDownload(version: str) -> None:
     """
     Gère le téléchargement d'une version de paper.
     """
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "running"
+    })
     versionsManifestRoute = f"https://launchermeta.mojang.com/mc/game/version_manifest.json"
     # Récuperer le manifest paper de la version
     mojangVersionManifestRequest = requests.get(versionsManifestRoute)
     if mojangVersionManifestRequest.status_code != 200:
         logger.error(
             f"Erreur lors de la récuperation du manifest de mojang : {mojangVersionManifestRequest.status_code}")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return
     mojangVersionManifest = mojangVersionManifestRequest.json()
     # Boucler sur les versions
@@ -293,6 +306,10 @@ async def handleVanillaDownload(version: str) -> None:
     else:
         # Si le fichier n'est pas trouvé
         logger.error(f"Impossible de trouver la version {version} le manifest des versions mojang..")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return
 
     # Téléchargement du manifest de version
@@ -300,10 +317,19 @@ async def handleVanillaDownload(version: str) -> None:
     if thisVersionManifestRequest.status_code != 200:
         logger.error(f"Erreur lors du téléchargement du manifest de la version {version}:"
                      f" {thisVersionManifestRequest.status_code}")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return
 
     # Récuperation dans le manifest de version de l'url de téléchargement du fichier server
     serverJarUrl = thisVersionManifestRequest.json()['downloads']['server']['url']
+
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "finished"
+    })
 
     (jarsDir / "vanilla").mkdir(parents=True, exist_ok=True)
 
@@ -345,16 +371,31 @@ async def handlePaperDownload(version: str) -> None:
     """
     Gère le téléchargement d'une version de paper.
     """
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "running"
+    })
     # Déterminer la route api qui sera utilisée :
     apiRoute = f"https://fill.papermc.io/v3/projects/paper/versions/{version}/builds"
     # Récuperer le manifest paper de la version
     paperVersionManifestRequest = requests.get(apiRoute)
     if paperVersionManifestRequest.status_code != 200:
         logger.error(f"Erreur lors de la récuperation du manifest de paper : {paperVersionManifestRequest.status_code}")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return
+
     paperVersionManifest = paperVersionManifestRequest.json()
     # Récuperer le lien de téléchargement
     jarFileLink = paperVersionManifest[0]['downloads']["server:default"]["url"]
+
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "finished"
+    })
+
     # Télécharger le jar
     (jarsDir / "paper").mkdir(parents=True, exist_ok=True)
 
@@ -404,6 +445,10 @@ async def getForgeVersion(version):
     forgeManifestRequest = requests.get(forgeManifestRoute)
     if forgeManifestRequest.status_code != 200:
         logger.error(f"Erreur lors de la récuperation du manifest de forge : {forgeManifestRequest.status_code}")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return
     forgeManifest = forgeManifestRequest.json()
     # Récuperer les données de versions
@@ -418,17 +463,31 @@ async def getForgeVersion(version):
     else:
         logger.error(f"Err forgeNoSupport: Forge ne supporte pas la version {version}, adapter les fichiers de config "
                      f"front")
+        await creationBus.broadcast({
+            "step": "urlsFetching",
+            "status": "error"
+        })
         return None
 
 
 async def handleForgeDownload(version: str):
     """
        Gère le téléchargement d'une version de forge.
-       """
+    """
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "running"
+    })
     forgeVersion = await getForgeVersion(version)
     # Forger l'url du jar
     jarFileLink = (f"https://maven.minecraftforge.net/net/minecraftforge/forge/{version}-{forgeVersion}/"
                    f"forge-{version}-{forgeVersion}-installer.jar")
+
+    await creationBus.broadcast({
+        "step": "urlsFetching",
+        "status": "finished"
+    })
+
     # Télécharger le jar
     (jarsDir / "forge").mkdir(parents=True, exist_ok=True)
     await downloadAndSendProgress(jarFileLink, jarsDir / f"forge/ForgeInstaller-{version}.jar", "jarDownload")
@@ -445,11 +504,36 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
     (serversDir / name).mkdir(parents=True, exist_ok=True)
     # Déplacer le jar serveur dans le dossier du serveur
     shutil.copy(jarsDir / 'forge' / f'ForgeInstaller-{version}.jar', serversDir / name / f'ForgeInstaller.jar')
+
+    await creationBus.broadcast({
+        "step": "forgeInstall",
+        "status": "running"
+    })
+
     # Executer l'installeur nouvellement créé
-    subprocess.run(
-        [str(await getJavaPath(version)), "-jar", "ForgeInstaller.jar", "--installServer"],
-        cwd=(serversDir / name)
+    process = await asyncio.create_subprocess_exec(
+        str(await getJavaPath(version)),
+        "-jar",
+        "ForgeInstaller.jar",
+        "--installServer",
+        cwd=serversDir / name,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE
     )
+
+    _, stderr = await process.communicate()
+
+    if process.returncode != 0:
+        await creationBus.broadcast({
+            "step": "forgeInstall",
+            "status": "error"
+        })
+        raise RuntimeError(f"Erreur lors de l'installation de Forge : {stderr.decode()}")
+
+    await creationBus.broadcast({
+        "step": "forgeInstall",
+        "status": "finished"
+    })
 
     os.remove(serversDir / name / "ForgeInstaller.jar")
 
@@ -477,6 +561,8 @@ async def handleForgeCreation(name: str, uuid: UUID, type_: str, version: str, r
 
 
 async def createServer(name: str, uuid: UUID, type_: str, version: str, ram: int, owner: str):
+    # Reset creation eventbus val
+    creationBus.setValue(0)
     # Force installation of java in the first place if it isn't already.
     _ = await getJavaPath(version, install=True)
     match type_:
@@ -492,6 +578,9 @@ async def createServer(name: str, uuid: UUID, type_: str, version: str, ram: int
             logger.error(f"Le type du serveur n'a pas été reconnu. Type : {type_}")
             return
     createFrpcFolder(server)
+
+    # Reset creation eventbus val
+    creationBus.setValue(0)
 
 
 def getServerRam(name, path):

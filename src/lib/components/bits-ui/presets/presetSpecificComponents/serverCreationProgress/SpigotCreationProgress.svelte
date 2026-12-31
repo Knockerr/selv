@@ -1,0 +1,36 @@
+<script>
+  import ProgressBar from "$lib/components/bits-ui/baseComponents/ProgressBar.svelte";
+  import SpacedLabel from "$lib/components/bits-ui/baseComponents/SpacedLabel.svelte";
+  import StepIndicator from "$lib/components/bits-ui/baseComponents/StepIndicator.svelte";
+  import StepBlock from "$lib/components/bits-ui/StepBlock.svelte";
+  import { keepLast } from "$lib/utils/keepLast.svelte";
+
+  const { currentStepInfos } = $props();
+
+  const javaDlInfos = $derived(keepLast("javaDownload", currentStepInfos));
+  const jarDlInfos = $derived(keepLast("jarDownload", currentStepInfos));
+</script>
+
+<StepBlock status={javaDlInfos.status}>
+  <SpacedLabel
+    left="Téléchargement de Java"
+    right={`${javaDlInfos.progressRaw || 0}/${javaDlInfos.total || 0}`}
+    rightMuted
+  />
+  <ProgressBar
+    width="200px"
+    progress={javaDlInfos.status == "skipped" ? 100 : javaDlInfos.progress}
+  />
+</StepBlock>
+
+<StepBlock status={jarDlInfos.status}>
+  <SpacedLabel
+    left="Téléchargement des fichiers serveur"
+    right={`${jarDlInfos.progressRaw}/${jarDlInfos.total}`}
+    rightMuted
+  />
+  <ProgressBar
+    width="200px"
+    progress={jarDlInfos.status == "skipped" ? 100 : jarDlInfos.progress}
+  />
+</StepBlock>

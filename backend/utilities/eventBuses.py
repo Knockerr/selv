@@ -15,13 +15,15 @@ class EventBus:
 
     def subscribe(self, callback: Callable):
         self.subscribers.append(callback)
-        _ = asyncio.create_task(self.broadcast(self.currentVal))
+        if self.currentVal is not None:
+            _ = asyncio.create_task(callback(self.currentVal))
 
     def unsubscribe(self, callback: Callable):
         self.subscribers.remove(callback)
 
     async def broadcast(self, data: str or dict):
         self.currentVal = data
+        logger.info(f"BROADCASTING : {data}")
         for subscriber in self.subscribers:
             await subscriber(data)
 

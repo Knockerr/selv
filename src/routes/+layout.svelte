@@ -7,8 +7,7 @@
   import ErrorReportDialog from "$lib/components/bits-ui/presets/ErrorReportDialog.svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { initManifests } from "$lib/manifestsManager.svelte";
-  import ServerCreationProgressDialog from "$lib/components/serverCreationProgressDialog.svelte";
-
+  import ServerCreationProgressDialog from "$lib/components/bits-ui/presets/serverCreationProgressDialog.svelte";
   let { children } = $props();
 
   // Chance icon in taskbar depending on system theme
