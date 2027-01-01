@@ -1,9 +1,10 @@
-## Release v0.0.17
+## Release v0.0.18
 
 Correction de bugs et amélioration de l'experience utilisateur.
 
 Changelogs:
-* Ajout de détails sur les étapes de création des serveurs dans l'interface
-* Reglage de multiples bugs (notamment dans la gestion des ficheirs batch de démarrage des serveurs) pouvant empêcher le fonctionnement des serveurs, particulièrement ceux tournant sur Forge
-* Ajout d'un message d'erreur lors de la tentative de création de deux serveurs ayant le même nom pour éviter les conflits entre les dossiers par la suite
+* Correction d'un bug dans la vérification de la validité des mots de passe (inscription) : Certains caractères spéciaux n'étaient pas reconnus.
+* Ajout de la possibilité de voir son mot de passe 
+* Reglage de bugs entrainant une mauvaise detection des versions des serveurs.
+* Reglage d'un problème lors de l'importation des serveurs.
  
