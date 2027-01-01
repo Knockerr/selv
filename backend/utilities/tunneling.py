@@ -3,7 +3,9 @@ import datetime
 import pathlib
 import platform
 import random
+import re
 import subprocess
+import threading
 import uuid
 
 import httpx
@@ -210,6 +212,19 @@ def freeLocalPort(port):
     logger.info(f"Port {port} freed")
 
 
+def logFrpcOutput(process: subprocess.Popen, label: str):
+    ansi = re.compile(r"\x1b\[[0-9;]*m")
+    for line in process.stdout:
+        line = ansi.sub("", line).rstrip()
+        if "[E]" in line:
+            logger.error(f"[frpc {label}] {line}")
+        elif "[W]" in line:
+            logger.warning(f"[frpc {label}] {line}")
+        else:
+            logger.info(f"[frpc {label}] {line}")
+    logger.warning(f"[frpc {label}] arrêté (code {process.wait()})")
+
+
 def startTunnel(serverManager: mcUtilities.ServerManager, accessToken):
     """
     accessToken only contains a str with the token, no "Bearer " prefix
@@ -225,16 +240,23 @@ def startTunnel(serverManager: mcUtilities.ServerManager, accessToken):
     # %localappadata%\backend\_internal\binaries\frpc
     frpcConfigPath = serverFrpcFolderPath / "frpc.toml"
 
-    if getSystem() == "Windows":
-        tunnelProces = subprocess.Popen(
-            [str(frpcBinPath), "-c", str(frpcConfigPath)],
-            cwd=serverFrpcFolderPath
-        )
-    else:
-        tunnelProces = subprocess.Popen(
-            [str(frpcBinPath), "-c", str(frpcConfigPath)],
-            cwd=serverFrpcFolderPath
-        )
+    tunnelProces = subprocess.Popen(
+        [str(frpcBinPath), "-c", str(frpcConfigPath)],
+        cwd=serverFrpcFolderPath,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+    )
+
+    threading.Thread(
+        target=logFrpcOutput,
+        args=(tunnelProces, serverManager.server.name),
+        daemon=True,
+    ).start()
+
     serverManager.tunnelProcess = tunnelProces
     logger.info("Tunnel process started")
 
