@@ -18,6 +18,7 @@
     defaultValue = "",
     requirements,
     onblur = () => {},
+    iconProps = {},
     ...others
   } = $props();
 
@@ -26,8 +27,6 @@
   onMount(() => {
     if (defaultValue) value = defaultValue;
   });
-
-  // TODO : Make password inputs able to switch display (dots to text yk)
 </script>
 
 <div class="flex flex-col items-start gap-1 box-border" style:width {...others}>
@@ -57,6 +56,7 @@
       color="hsla(0, 0%, 96%, 0.3)"
       size="1.45rem"
       path={iconPath}
+      {...iconProps}
     />
   </div>
   <div class="flex flex-col gap-0">

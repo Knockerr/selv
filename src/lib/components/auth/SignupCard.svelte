@@ -9,6 +9,7 @@
   import { supabase } from "$lib/supabaseClient.svelte";
   import Checkbox from "../bits-ui/baseComponents/Checkbox.svelte";
   import { openUrl } from "@tauri-apps/plugin-opener";
+  import PasswdInput from "../bits-ui/baseComponents/passwdInput.svelte";
 
   let { currentAction = $bindable(), email = $bindable() } = $props();
 
@@ -35,11 +36,8 @@
       );
   };
 
-  const validatePasswd = (passwd) => {
-    return String(passwd).match(
-      /^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$%^&*-]).{8,}$/,
-    );
-  };
+  const validatePasswd = (passwd) =>
+    /^(?=.*\p{Lu})(?=.*\p{Ll})(?=.*\d)(?=.*[^\p{L}\p{N}]).{8,}$/u.test(passwd);
 
   async function signUp() {
     console.log("Trying to sign up new user");
@@ -56,7 +54,8 @@
       },
     });
     if (error) {
-      console.error("error: ", error);
+      errorMessage = `Inscription impossible : ${error.message}`;
+      console.warn("Impossible de signup: ", error);
       return;
     }
     currentAction = "emailValidation";
@@ -76,6 +75,8 @@
   }
 
   function evaluatePassword() {
+    if (!(password && confirmPassword)) return;
+
     const doPasswdFitRequirements = password && validatePasswd(password);
     if (!doPasswdFitRequirements) {
       passwordCorrect = false;
@@ -102,9 +103,9 @@
   <div class="content">
     <div class="titleSection">
       <h1 class="title">Bienvenue!</h1>
-      <span class="subtitle"
-        >Entrez vos informations pour créer votre compte gratuitement.</span
-      >
+      <span class="subtitle">
+        Entrez vos informations pour créer votre compte gratuitement.
+      </span>
     </div>
 
     <div class="inputsContainer">
@@ -122,7 +123,8 @@
         color={emailInputColor}
         onblur={evaluateEmail}
       />
-      <Input
+
+      <PasswdInput
         label="Mot de passe"
         requirements={[
           "Plus de 8 caractères",
@@ -131,22 +133,22 @@
           "Au moins un chiffre",
           "Au moins un caractère spécial",
         ]}
-        password
         bind:value={password}
-        placeholder="Password"
+        placeholder="Mot de passe"
         labelProps={{ style: "font-size:0.95rem;" }}
         color={passwordInputColor}
         onblur={evaluatePassword}
       />
-      <Input
+
+      <PasswdInput
         label="Confirmer le mot de passe"
-        password
         bind:value={confirmPassword}
-        placeholder="Password"
+        placeholder="Mot de passe"
         labelProps={{ style: "font-size:0.95rem;" }}
         color={passwordInputColor}
         onblur={evaluatePassword}
       />
+
       {#if errorMessage}
         <p class="error">
           {errorMessage}
@@ -163,15 +165,17 @@
               openUrl("https://docs.selvmc.com/informations/cgu");
             }}
             style="font-size: inherit; font-family: inherit; font-weight: inherit; color: inherit"
-            >conditions d'utilisation</ClickableText
           >
+            conditions d'utilisation
+          </ClickableText>
           et la <ClickableText
             onclick={() => {
               openUrl("https://docs.selvmc.com/informations/terms");
             }}
             style="font-size: inherit; font-family: inherit; font-weight: inherit; color: inherit"
-            >politique de confidentialité</ClickableText
           >
+            politique de confidentialité
+          </ClickableText>
         {/snippet}
       </Checkbox>
       <Checkbox
@@ -189,14 +193,18 @@
           !termsConditionCheckbox ||
           !username}
         onclick={signUp}
-        style="font-size:0.95rem; font-weight: 500;">Créer le compte</Button
+        style="font-size:0.95rem; font-weight: 500;"
       >
+        Créer le compte
+      </Button>
       <ClickableText
         style="font-size:0.95rem; align-self:center;"
         onclick={() => {
           currentAction = "login";
-        }}>J'ai déjà un compte</ClickableText
+        }}
       >
+        J'ai déjà un compte
+      </ClickableText>
     </div>
   </div>
 </AuthCard>

@@ -7,10 +7,13 @@
   import AuthCard from "./AuthCard.svelte";
   import ClickableText from "../bits-ui/baseComponents/ClickableText.svelte";
   import { supabase } from "$lib/supabaseClient.svelte";
+  import PasswdInput from "../bits-ui/baseComponents/passwdInput.svelte";
 
   let password = $state("");
 
   let { currentAction = $bindable(), email = $bindable(), onlogin } = $props();
+
+  let errorMessage = $state("");
 
   async function login() {
     console.log("Trying to log user in");
@@ -20,10 +23,11 @@
       password: password,
     });
     if (error) {
-      console.error(error);
+      errorMessage = `Inscription impossible : ${error.message}`;
+      console.warn("Impossible de signup: ", error);
       return;
     }
-    onlogin()
+    onlogin();
   }
 </script>
 
@@ -41,32 +45,44 @@
         placeholder="Email"
         labelProps={{ style: "font-size:0.95rem;" }}
       />
-      <Input
+
+      <PasswdInput
         label="Mot de passe"
-        password
         bind:value={password}
         placeholder="Password"
         labelProps={{ style: "font-size:0.95rem;" }}
       />
+
+      {#if errorMessage}
+        <p class="error">
+          {errorMessage}
+        </p>
+      {/if}
       <Button
         emphasize
         width="100%"
         height="40px"
         onclick={login}
-        style="font-size:0.95rem; font-weight: 500;">Se connecter</Button
+        style="font-size:0.95rem; font-weight: 500;"
       >
+        Se connecter
+      </Button>
       <ClickableText
         style="font-size:0.95rem; align-self:center;"
         onclick={() => {
           currentAction = "signup";
-        }}>Je n'ai pas de compte</ClickableText
+        }}
       >
+        Je n'ai pas de compte
+      </ClickableText>
       <ClickableText
         style="font-size:0.95rem; align-self:center;"
         onclick={() => {
           alert("En développement. Contacter le support.");
-        }}>J'ai oublié mon mot de passe</ClickableText
+        }}
       >
+        J'ai oublié mon mot de passe
+      </ClickableText>
     </div>
   </div>
 </AuthCard>
@@ -104,5 +120,11 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+  }
+
+  .error {
+    color: var(--dangerous);
+    margin: 0;
+    font-size: 0.8rem;
   }
 </style>
