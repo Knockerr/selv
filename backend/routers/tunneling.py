@@ -52,6 +52,7 @@ async def changeDomain(serverUuid: UUID, changeConfig: ChangeDomainConfig, acces
 async def getDomain(uuid: UUID):
     result = cache.getCurrentServerAndSm(uuid)
     server: mcUtilities.Server = result["server"]
+    server.loadDatas()
     return {"domain": server.domain}
 
 
